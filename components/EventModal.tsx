@@ -1,14 +1,20 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Event } from '../lib/types';
 import { ICONS, MOODS } from '../lib/constants';
 import { ALL_CITIES, resolveCity, resolvePlace } from '../lib/place';
 import { calcTripDays } from '../lib/utils';
 import { Overlay } from './ui/Overlay';
-import { PinIcon } from './NavIcons';
+import { AlbumIcon, CameraIcon, PinIcon } from './NavIcons';
 import { EventBadge } from './EventBadge';
 import { SectionLabel } from './SectionLabel';
+
+type PendingPhoto = {
+  id: string;
+  file: File;
+  previewUrl: string;
+};
 
 export type EventDraft = {
   title: string;
@@ -22,13 +28,15 @@ export type EventDraft = {
 };
 
 export function EventModal({
-  editEvent, draft, setDraft, homeCity = '', onSave, onDelete, onClose
+  editEvent, draft, setDraft, homeCity = '', saving = false, savingLabel = '', onSave, onDelete, onClose
 }: {
   editEvent: Event | null;
   draft: EventDraft;
   setDraft: (fn: (d: EventDraft) => EventDraft) => void;
   homeCity?: string;
-  onSave: () => void;
+  saving?: boolean;
+  savingLabel?: string;
+  onSave: (pendingFiles: File[]) => void;
   onDelete: () => void;
   onClose: () => void;
 }) {
@@ -38,6 +46,10 @@ export function EventModal({
   const [cityQuery, setCityQuery] = useState('');
   const [cityManual, setCityManual] = useState(Boolean(editEvent));
   const [showEndDate, setShowEndDate] = useState(Boolean(draft.endDate));
+  const [pendingPhotos, setPendingPhotos] = useState<PendingPhoto[]>([]);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const albumInputRef = useRef<HTMLInputElement>(null);
+  const pendingUrlsRef = useRef<string[]>([]);
 
   useEffect(() => {
     setCityManual(Boolean(editEvent));
@@ -45,6 +57,42 @@ export function EventModal({
     setCityPickerOpen(false);
     setCityQuery('');
   }, [editEvent?.id]);
+
+  useEffect(() => {
+    return () => {
+      for (const url of pendingUrlsRef.current) {
+        URL.revokeObjectURL(url);
+      }
+      pendingUrlsRef.current = [];
+    };
+  }, []);
+
+  function addPendingFiles(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files || []).filter(f => f.type.startsWith('image/'));
+    e.target.value = '';
+    if (!files.length) return;
+    const added: PendingPhoto[] = files.map((file, idx) => {
+      const previewUrl = URL.createObjectURL(file);
+      pendingUrlsRef.current.push(previewUrl);
+      return {
+        id: `${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 7)}`,
+        file,
+        previewUrl
+      };
+    });
+    setPendingPhotos(prev => [...prev, ...added]);
+  }
+
+  function removePendingPhoto(id: string) {
+    setPendingPhotos(prev => {
+      const target = prev.find(p => p.id === id);
+      if (target) {
+        URL.revokeObjectURL(target.previewUrl);
+        pendingUrlsRef.current = pendingUrlsRef.current.filter(u => u !== target.previewUrl);
+      }
+      return prev.filter(p => p.id !== id);
+    });
+  }
 
   const currentIcon = ICONS.find(i => i.id === draft.icon) || ICONS[0];
   const tripDays = calcTripDays(draft.date, draft.endDate);
@@ -365,6 +413,82 @@ export function EventModal({
             </div>
           </div>
 
+          {/* 照片（仅新建事件时支持一并拍照/选图，保存时自动上传绑定） */}
+          {!editEvent && (
+            <div className="mt-5">
+              <div className="flex items-center justify-between">
+                <SectionLabel>照片{pendingPhotos.length > 0 ? ` · ${pendingPhotos.length}` : ''}</SectionLabel>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => cameraInputRef.current?.click()}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-medium bg-white/75 border border-lm-line/60 text-lm-ink hover:border-lm-accent/50 hover:text-lm-accent-deep disabled:opacity-50 transition-colors"
+                  >
+                    <CameraIcon className="w-3.5 h-3.5 text-lm-accent" />
+                    <span>拍照</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => albumInputRef.current?.click()}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-medium bg-white/75 border border-lm-line/60 text-lm-ink hover:border-lm-accent/50 hover:text-lm-accent-deep disabled:opacity-50 transition-colors"
+                  >
+                    <AlbumIcon className="w-3.5 h-3.5 text-lm-accent" />
+                    <span>相册选图</span>
+                  </button>
+                </div>
+              </div>
+
+              <input
+                ref={cameraInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="hidden"
+                onChange={addPendingFiles}
+              />
+              <input
+                ref={albumInputRef}
+                type="file"
+                multiple
+                accept="image/*"
+                className="hidden"
+                onChange={addPendingFiles}
+              />
+
+              {pendingPhotos.length > 0 ? (
+                <div className="mt-2.5 grid grid-cols-4 sm:grid-cols-5 gap-2">
+                  {pendingPhotos.map((item, idx) => (
+                    <div key={item.id} className="relative aspect-square rounded-xl overflow-hidden bg-lm-line/20 border border-lm-line/40 group">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={item.previewUrl} alt="" className="w-full h-full object-cover" />
+                      {idx === 0 && (
+                        <span className="absolute left-1 bottom-1 px-1.5 py-0.5 rounded-full bg-black/50 backdrop-blur-sm text-white text-[9px] leading-none">
+                          封面
+                        </span>
+                      )}
+                      {!saving && (
+                        <button
+                          type="button"
+                          aria-label="移除照片"
+                          onClick={() => removePendingPhoto(item.id)}
+                          className="absolute right-1 top-1 w-5 h-5 rounded-full bg-black/55 text-white text-[11px] leading-none flex items-center justify-center hover:bg-black/75 transition-colors"
+                        >
+                          ×
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-1.5 text-[10.5px] text-lm-body/40">
+                  可先拍一张或从相册挑图，保存回忆时会自动上传（取消不会上传）
+                </p>
+              )}
+            </div>
+          )}
+
           {/* 心情 —— 细 chips，选中 accent 实底 */}
           <div className="mt-5">
             <SectionLabel>心情</SectionLabel>
@@ -394,16 +518,34 @@ export function EventModal({
         {/* Actions —— 移动底部固定、桌面右对齐 */}
         <div className="shrink-0 px-5 py-3.5 border-t border-lm-line/40 bg-lm-bg/95 backdrop-blur-xl flex gap-2.5 sm:justify-end pb-[calc(env(safe-area-inset-bottom)_+_0.875rem)] sm:pb-3.5">
           <button
+            type="button"
+            disabled={saving}
             onClick={onClose}
-            className="flex-1 sm:flex-none h-10 px-6 rounded-full text-[13px] text-lm-body/70 hover:text-lm-ink hover:bg-white/70 transition-colors"
+            className="flex-1 sm:flex-none h-10 px-6 rounded-full text-[13px] text-lm-body/70 hover:text-lm-ink hover:bg-white/70 disabled:opacity-50 transition-colors"
           >
             取消
           </button>
           <button
-            onClick={onSave}
-            className="flex-1 sm:flex-none h-10 px-7 rounded-full bg-gradient-to-r from-lm-accent to-lm-accent-deep text-white text-[13px] font-medium shadow-[0_4px_14px_rgba(173,124,87,0.3)] active:scale-[0.98] transition-transform"
+            type="button"
+            disabled={saving}
+            onClick={() => onSave(pendingPhotos.map(p => p.file))}
+            className="flex-1 sm:flex-none h-10 px-7 rounded-full bg-gradient-to-r from-lm-accent to-lm-accent-deep text-white text-[13px] font-medium shadow-[0_4px_14px_rgba(173,124,87,0.3)] active:scale-[0.98] disabled:opacity-70 disabled:active:scale-100 transition-all inline-flex items-center justify-center gap-1.5"
           >
-            {editEvent ? '保存修改' : '保存回忆'}
+            {saving && (
+              <svg className="w-3.5 h-3.5 animate-spin shrink-0" viewBox="0 0 24 24" fill="none">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
+                <path className="opacity-90" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v3a5 5 0 0 0-5 5H4z" />
+              </svg>
+            )}
+            <span>
+              {saving
+                ? (savingLabel || '保存中…')
+                : editEvent
+                  ? '保存修改'
+                  : pendingPhotos.length > 0
+                    ? `保存回忆 (${pendingPhotos.length})`
+                    : '保存回忆'}
+            </span>
           </button>
         </div>
     </Overlay>

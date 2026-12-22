@@ -58,8 +58,8 @@ export function useEventCRUD(
     setEventModal(true);
   }
 
-  async function saveEvent() {
-    if (!eventDraft.title || !eventDraft.date) { setToast('请填写标题和日期'); return; }
+  async function saveEvent(opts?: { keepOpen?: boolean }): Promise<Event | null> {
+    if (!eventDraft.title || !eventDraft.date) { setToast('请填写标题和日期'); return null; }
 
     if (editEvent) {
       /* 这里原来只有 setData，没有 PUT：改完看着像保存了，刷新就回原样 */
@@ -73,15 +73,19 @@ export function useEventCRUD(
         () => apiFetch(`/api/events/${target.id}`, { method: 'PUT', body: draft }),
         { successMsg: '已保存', errorMsg: '保存失败', onAuthRequired }
       );
-      if (res !== null) { setEventModal(false); setEditEvent(null); }
-      return;
+      if (res !== null) {
+        setEventModal(false);
+        setEditEvent(null);
+        return { ...target, ...draft };
+      }
+      return null;
     }
 
     const res = await mutate<{ event: Event }>(
       prev => prev,
       () => apiFetch<{ event: Event }>('/api/events', { method: 'POST', body: eventDraft }),
       {
-        successMsg: '已创建',
+        successMsg: opts?.keepOpen ? undefined : '已创建',
         errorMsg: '创建失败',
         onAuthRequired,
         onSuccess: ({ event }) => {
@@ -91,7 +95,14 @@ export function useEventCRUD(
       }
     );
 
-    if (res !== null) { setEventModal(false); setEditEvent(null); }
+    if (res !== null) {
+      if (!opts?.keepOpen) {
+        setEventModal(false);
+        setEditEvent(null);
+      }
+      return res.event;
+    }
+    return null;
   }
 
   async function deleteEvent() {

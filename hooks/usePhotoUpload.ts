@@ -108,8 +108,51 @@ export function usePhotoUpload(
     }
   }
 
+  async function uploadFilesToEvent(
+    files: File[],
+    eventId: string,
+    onFileProgress?: (done: number, total: number, percent: number) => void
+  ): Promise<{ uploaded: Photo[]; failedCount: number; authError: boolean }> {
+    if (!files.length) return { uploaded: [], failedCount: 0, authError: false };
+    setUploading(true);
+    setUploadProgress(0);
+    const uploaded: Photo[] = [];
+    let failedCount = 0;
+    let authError = false;
+    try {
+      for (let i = 0; i < files.length; i++) {
+        onFileProgress?.(i + 1, files.length, Math.round((i / files.length) * 100));
+        try {
+          const photo = await uploadImageFile(files[i], {
+            eventId,
+            onProgress: (p) => {
+              const overall = Math.round(((i + p / 100) / files.length) * 100);
+              setUploadProgress(overall);
+              onFileProgress?.(i + 1, files.length, overall);
+            }
+          });
+          uploaded.push(photo);
+        } catch (err) {
+          if (err instanceof UploadAuthError) {
+            authError = true;
+            break;
+          }
+          failedCount++;
+        }
+      }
+      if (uploaded.length > 0) {
+        setData(prev => ({ ...prev, photos: [...uploaded.slice().reverse(), ...prev.photos] }));
+      }
+      setUploadProgress(100);
+      return { uploaded, failedCount, authError };
+    } finally {
+      setUploading(false);
+      setUploadProgress(0);
+    }
+  }
+
   return {
     uploading, uploadProgress, deleting, viewPhoto, setViewPhoto, fileRef,
-    doUpload, onPhotoUpload, onDelPhoto, onHeroUpload
+    doUpload, uploadFilesToEvent, onPhotoUpload, onDelPhoto, onHeroUpload
   };
 }

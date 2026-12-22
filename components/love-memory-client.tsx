@@ -81,6 +81,8 @@ export function LoveMemoryClient() {
   const heroRef = useRef<HTMLInputElement>(null);
   const timelineScrollRef = useRef<HTMLDivElement>(null);
   const heroContainerRef = useRef<HTMLDivElement>(null);
+  const [eventSaving, setEventSaving] = useState(false);
+  const [eventSavingLabel, setEventSavingLabel] = useState('');
 
   // 封面与时间轴是一体的：整块 hero 接管垂直滚轮，转成时间轴横向滚动
   useLayoutEffect(() => {
@@ -199,9 +201,38 @@ export function LoveMemoryClient() {
         <EventModal
           editEvent={events.editEvent} draft={events.eventDraft} setDraft={events.setEventDraft}
           homeCity={data.homeCity}
-          onSave={() => void events.saveEvent()}
+          saving={eventSaving}
+          savingLabel={eventSavingLabel}
+          onSave={async (pendingFiles) => {
+            if (eventSaving) return;
+            const hasPending = !events.editEvent && pendingFiles.length > 0;
+            setEventSaving(true);
+            setEventSavingLabel(hasPending ? '正在创建回忆…' : '保存中…');
+            try {
+              const saved = await events.saveEvent({ keepOpen: hasPending });
+              if (!saved || !hasPending) return;
+              setEventSavingLabel(`正在上传照片 (1/${pendingFiles.length})…`);
+              const { uploaded, failedCount, authError } = await photos.uploadFilesToEvent(
+                pendingFiles,
+                String(saved.id),
+                (idx, total, pct) => setEventSavingLabel(`上传中 ${idx}/${total} (${pct}%)`)
+              );
+              events.setEventModal(false);
+              events.setEditEvent(null);
+              if (authError) {
+                setToast('事件已创建，请重新验证后在详情中补传照片');
+              } else if (failedCount > 0) {
+                setToast(`已创建并上传 ${uploaded.length} 张，${failedCount} 张失败，可在详情中补传`);
+              } else {
+                setToast(`已创建并上传 ${uploaded.length} 张照片`);
+              }
+            } finally {
+              setEventSaving(false);
+              setEventSavingLabel('');
+            }
+          }}
           onDelete={() => setConfirm({ title: '确认删除事件', message: '事件会删除，账单会一起删掉；照片会保留在相册的「其他照片」里，不会丢失。确定吗？', onConfirm: () => { void events.deleteEvent(); setConfirm(null); } })}
-          onClose={() => events.setEventModal(false)}
+          onClose={() => { if (!eventSaving) events.setEventModal(false); }}
         />
       )}
 

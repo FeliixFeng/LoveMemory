@@ -8,7 +8,7 @@ import { PROVINCE_FULL_NAMES } from '../lib/map-data';
 import { isPlaceholderLocation, resolveEventPlace } from '../lib/place';
 import { calcTripDays, formatCurrency, fmtRange, getEmoji, getMoodEmoji } from '../lib/utils';
 import { getPhotoOriginalUrl, getPhotoThumbUrl, resolveEventCoverUrls } from '../lib/image';
-import { PinIcon, CameraIcon } from './NavIcons';
+import { PinIcon, CameraIcon, MapIcon } from './NavIcons';
 import { SafeImage } from './SafeImage';
 import { EventBadge } from './EventBadge';
 import { Lightbox } from './Lightbox';
@@ -575,7 +575,7 @@ export function MapPage() {
 
       {orderedBuckets.length === 0 ? (
         <div className="lm-card rounded-3xl p-10 text-center space-y-2">
-          <span className="text-3xl block">🗺️</span>
+          <MapIcon className="w-9 h-9 text-lm-accent/70 mx-auto" />
           <p className="text-sm font-bold text-lm-ink font-serif-cn">还没有记录足迹</p>
           <p className="text-xs text-lm-body/50">在首页记录一次出行或日常瞬间，地图和回忆就会在这里生长</p>
         </div>
