@@ -8,17 +8,18 @@ import { AlbumIcon, CameraIcon } from './NavIcons';
 export function QuickAddSheet({
   isAuthenticated,
   onRequireAuth,
+  onOpenCamera,
   onPickFiles,
   onWriteOnly,
   onClose
 }: {
   isAuthenticated: boolean;
   onRequireAuth: () => void;
+  onOpenCamera: () => void;
   onPickFiles: (files: File[]) => void;
   onWriteOnly: () => void;
   onClose: () => void;
 }) {
-  const cameraRef = useRef<HTMLInputElement>(null);
   const albumRef = useRef<HTMLInputElement>(null);
 
   function handlePick(e: React.ChangeEvent<HTMLInputElement>) {
@@ -28,12 +29,20 @@ export function QuickAddSheet({
     onPickFiles(files);
   }
 
-  function triggerInput(ref: React.RefObject<HTMLInputElement | null>) {
+  function triggerAlbum() {
     if (!isAuthenticated) {
       onRequireAuth();
       return;
     }
-    ref.current?.click();
+    albumRef.current?.click();
+  }
+
+  function triggerCamera() {
+    if (!isAuthenticated) {
+      onRequireAuth();
+      return;
+    }
+    onOpenCamera();
   }
 
   return (
@@ -69,15 +78,7 @@ export function QuickAddSheet({
         </button>
       </div>
 
-      {/* Hidden native inputs (synchronously clicked so iOS opens camera reliably) */}
-      <input
-        ref={cameraRef}
-        type="file"
-        accept="image/*"
-        capture="environment"
-        className="hidden"
-        onChange={handlePick}
-      />
+      {/* Hidden native album input (no capture attribute so OS never kills PWA for camera) */}
       <input
         ref={albumRef}
         type="file"
@@ -91,7 +92,7 @@ export function QuickAddSheet({
       <div className="grid grid-cols-2 gap-3">
         <button
           type="button"
-          onClick={() => triggerInput(cameraRef)}
+          onClick={triggerCamera}
           className="group flex flex-col items-start gap-2.5 p-4 rounded-2xl bg-gradient-to-br from-lm-accent/18 via-lm-accent/10 to-white/75 border border-lm-accent/30 hover:border-lm-accent/55 active:scale-[0.98] transition-all text-left"
         >
           <span className="w-10 h-10 rounded-full bg-white/90 shadow-xs flex items-center justify-center text-lm-accent-deep group-hover:scale-105 transition-transform">
@@ -99,13 +100,13 @@ export function QuickAddSheet({
           </span>
           <div>
             <div className="text-[14px] font-bold text-lm-ink font-serif-cn leading-tight">拍一张</div>
-            <div className="text-[10.5px] text-lm-body/55 mt-0.5">随手定格此刻</div>
+            <div className="text-[10.5px] text-lm-body/55 mt-0.5">应用内直接拍</div>
           </div>
         </button>
 
         <button
           type="button"
-          onClick={() => triggerInput(albumRef)}
+          onClick={triggerAlbum}
           className="group flex flex-col items-start gap-2.5 p-4 rounded-2xl bg-white/75 border border-lm-line/60 hover:border-lm-accent/45 hover:bg-white active:scale-[0.98] transition-all text-left"
         >
           <span className="w-10 h-10 rounded-full bg-lm-accent/10 flex items-center justify-center text-lm-accent-deep group-hover:scale-105 transition-transform">

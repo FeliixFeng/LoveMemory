@@ -7,6 +7,7 @@ import { ALL_CITIES, resolveCity, resolvePlace } from '../lib/place';
 import { calcTripDays } from '../lib/utils';
 import { Overlay } from './ui/Overlay';
 import { AlbumIcon, CameraIcon, PinIcon } from './NavIcons';
+import { InAppCameraModal } from './InAppCameraModal';
 import { EventBadge } from './EventBadge';
 import { SectionLabel } from './SectionLabel';
 
@@ -55,7 +56,7 @@ export function EventModal({
       previewUrl: URL.createObjectURL(file)
     }));
   });
-  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const [cameraOpen, setCameraOpen] = useState(false);
   const albumInputRef = useRef<HTMLInputElement>(null);
   const pendingUrlsRef = useRef<string[]>(pendingPhotos.map(p => p.previewUrl));
 
@@ -75,9 +76,7 @@ export function EventModal({
     };
   }, []);
 
-  function addPendingFiles(e: React.ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(e.target.files || []).filter(f => f.type.startsWith('image/'));
-    e.target.value = '';
+  function appendFiles(files: File[]) {
     if (!files.length) return;
     const added: PendingPhoto[] = files.map((file, idx) => {
       const previewUrl = URL.createObjectURL(file);
@@ -89,6 +88,12 @@ export function EventModal({
       };
     });
     setPendingPhotos(prev => [...prev, ...added]);
+  }
+
+  function addPendingFiles(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files || []).filter(f => f.type.startsWith('image/'));
+    e.target.value = '';
+    appendFiles(files);
   }
 
   function removePendingPhoto(id: string) {
@@ -430,7 +435,7 @@ export function EventModal({
                   <button
                     type="button"
                     disabled={saving}
-                    onClick={() => cameraInputRef.current?.click()}
+                    onClick={() => setCameraOpen(true)}
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-medium bg-white/75 border border-lm-line/60 text-lm-ink hover:border-lm-accent/50 hover:text-lm-accent-deep disabled:opacity-50 transition-colors"
                   >
                     <CameraIcon className="w-3.5 h-3.5 text-lm-accent" />
@@ -449,14 +454,6 @@ export function EventModal({
               </div>
 
               <input
-                ref={cameraInputRef}
-                type="file"
-                accept="image/*"
-                capture="environment"
-                className="hidden"
-                onChange={addPendingFiles}
-              />
-              <input
                 ref={albumInputRef}
                 type="file"
                 multiple
@@ -464,6 +461,20 @@ export function EventModal({
                 className="hidden"
                 onChange={addPendingFiles}
               />
+
+              {cameraOpen && (
+                <InAppCameraModal
+                  onCapture={(file) => {
+                    appendFiles([file]);
+                    setCameraOpen(false);
+                  }}
+                  onFallbackAlbum={() => {
+                    setCameraOpen(false);
+                    albumInputRef.current?.click();
+                  }}
+                  onClose={() => setCameraOpen(false)}
+                />
+              )}
 
               {pendingPhotos.length > 0 ? (
                 <div className="mt-2.5 grid grid-cols-4 sm:grid-cols-5 gap-2">

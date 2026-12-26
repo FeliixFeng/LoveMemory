@@ -10,6 +10,7 @@ import { useEventCRUD } from '../hooks/useEventCRUD';
 import { usePhotoUpload } from '../hooks/usePhotoUpload';
 import { SideOrnaments } from './SideOrnaments';
 import { QuickAddSheet } from './QuickAddSheet';
+import { InAppCameraModal } from './InAppCameraModal';
 import { EventModal } from './EventModal';
 import { Toast } from './Toast';
 
@@ -137,11 +138,13 @@ function LayoutInner({
   const photos = usePhotoUpload(data, setData, saveSettings, setToast, onAuthRequired);
   const events = useEventCRUD(data, setData, mutate, setToast, onAuthRequired);
   const [initialFiles, setInitialFiles] = useState<File[]>([]);
+  const [cameraOpen, setCameraOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [savingLabel, setSavingLabel] = useState('');
 
   function openCreateWithFiles(files: File[]) {
     setQuickAddOpen(false);
+    setCameraOpen(false);
     setInitialFiles(files);
     events.openEventCreate();
   }
@@ -166,12 +169,27 @@ function LayoutInner({
           onRequireAuth={() => {
             onAuthRequired(() => setQuickAddOpen(true));
           }}
+          onOpenCamera={() => {
+            setQuickAddOpen(false);
+            setCameraOpen(true);
+          }}
           onPickFiles={(files) => openCreateWithFiles(files)}
           onWriteOnly={() => {
             setQuickAddOpen(false);
             withAuth(() => openCreateWithFiles([]));
           }}
           onClose={() => setQuickAddOpen(false)}
+        />
+      )}
+
+      {cameraOpen && (
+        <InAppCameraModal
+          onCapture={(file) => openCreateWithFiles([file])}
+          onFallbackAlbum={() => {
+            setCameraOpen(false);
+            setQuickAddOpen(true);
+          }}
+          onClose={() => setCameraOpen(false)}
         />
       )}
 
