@@ -218,7 +218,13 @@ export function EventModal({
           </button>
           <input
             type="text"
-            data-autofocus
+            name="memory-title"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            data-form-type="other"
+            data-lpignore="true"
+            data-1p-ignore
             placeholder="这一刻叫什么名字…"
             value={draft.title}
             onChange={e => setDraft(d => ({ ...d, title: e.target.value }))}
@@ -360,6 +366,11 @@ export function EventModal({
 
         {/* Free-form journal note (no heavy label box) */}
         <textarea
+          name="memory-note"
+          autoComplete="off"
+          data-form-type="other"
+          data-lpignore="true"
+          data-1p-ignore
           placeholder="写两句当时的心情或小故事…（选填）"
           value={draft.desc}
           onChange={e => setDraft(d => ({ ...d, desc: e.target.value }))}
@@ -471,6 +482,13 @@ export function EventModal({
           <div className="p-3.5 rounded-2xl bg-white/80 border border-lm-line/60 space-y-2.5 animate-[fadeIn_0.18s_ease-out]">
             <input
               type="text"
+              name="memory-place"
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="off"
+              data-form-type="other"
+              data-lpignore="true"
+              data-1p-ignore
               placeholder="具体地名（餐厅 / 景点 / 家里…）"
               value={draft.location}
               onChange={e => {
@@ -539,6 +557,13 @@ export function EventModal({
               <div className="pt-2 border-t border-lm-line/40 space-y-2">
                 <input
                   type="text"
+                  name="memory-city-search"
+                  autoComplete="off"
+                  autoCorrect="off"
+                  autoCapitalize="off"
+                  data-form-type="other"
+                  data-lpignore="true"
+                  data-1p-ignore
                   value={cityQuery}
                   onChange={e => setCityQuery(e.target.value)}
                   placeholder="搜城市或省份…"
