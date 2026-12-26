@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { HomeIcon, AlbumIcon, MapIcon, HeartIcon, MoreIcon } from './NavIcons';
+import { HomeIcon, AlbumIcon, MapIcon, HeartIcon, MoreIcon, LockIcon, UnlockIcon } from './NavIcons';
 
 const NAV_LINKS = [
   { href: '/', label: '首页', Icon: HomeIcon },
@@ -54,7 +54,7 @@ export function NavBar({ isAuthenticated, onSettings, onPin, onAdd, coupleNames 
                   href={link.href}
                   className={`relative px-3 py-1.5 text-xs rounded-full transition-all duration-300 flex items-center gap-1.5 ${active
                     ? 'lm-glass-pill text-lm-accent-deep font-semibold'
-                    : 'text-lm-ink-strong/40 hover:text-lm-ink-strong/65 hover:bg-white/55'}`}
+                    : 'text-lm-ink-strong/55 hover:text-lm-ink-strong/85 hover:bg-white/65'}`}
                 >
                   <link.Icon className={`w-4 h-4 leading-none transition-transform duration-300 ${active ? 'scale-110' : ''}`} />
                   {link.label}
@@ -84,31 +84,32 @@ export function NavBar({ isAuthenticated, onSettings, onPin, onAdd, coupleNames 
             <button
               type="button"
               onClick={onAdd}
-              className="hidden md:inline-flex items-center gap-1 px-3 py-1.5 mr-1 rounded-full text-[11px] font-medium text-white active:scale-95 transition-all"
-              style={{
-                background: 'linear-gradient(135deg, var(--lm-accent), var(--lm-accent-deep))',
-                boxShadow: '0 3px 12px rgba(173,124,87,0.28)'
-              }}
+              className="lm-fab-warm hidden md:inline-flex items-center gap-1 h-8 px-3.5 mr-1.5 rounded-full text-[11.5px] font-medium tracking-[0.02em]"
             >
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2.4} viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14m7-7H5" />
               </svg>
               <span>记录</span>
             </button>
           )}
-          <div className="hidden md:flex flex-col items-end mr-1">
+          <div className="hidden md:flex flex-col items-end mr-1.5">
             <span className="text-[9px] font-bold tracking-[0.2em] text-lm-accent uppercase font-display">TODAY</span>
-            <span suppressHydrationWarning className="text-xs font-semibold text-lm-ink">{new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+            <span suppressHydrationWarning className="text-xs font-semibold text-lm-ink tabular-nums">{new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
           </div>
           <Link
             href="/more"
             aria-label="更多与设置"
-            className={`md:hidden w-8 h-8 rounded-full border flex items-center justify-center transition-all ${pathname === '/more' ? 'lm-glass-pill text-lm-accent-deep border-lm-accent/30' : 'bg-white/75 border-white/90 text-lm-ink-strong/55 hover:bg-white'}`}
+            className={`md:hidden w-8 h-8 rounded-full border flex items-center justify-center transition-all shadow-2xs ${pathname === '/more' ? 'lm-glass-pill text-lm-accent-deep border-lm-accent/35' : 'bg-white/85 border-lm-line/75 text-lm-ink/65 hover:bg-white hover:text-lm-ink'}`}
           >
             <MoreIcon className="w-4 h-4" />
           </Link>
-          <button suppressHydrationWarning onClick={onPin} className={`w-8 h-8 rounded-full border flex items-center justify-center text-sm transition-all ${isAuthenticated ? 'bg-emerald-50/90 border-emerald-200/80 text-emerald-600 shadow-sm' : 'bg-white/75 border-white/90 text-lm-body/50 hover:bg-white'}`}>
-            {isAuthenticated ? '🔓' : '🔒'}
+          <button
+            suppressHydrationWarning
+            onClick={onPin}
+            aria-label={isAuthenticated ? '锁定编辑' : '验证 PIN 解锁'}
+            className={`w-8 h-8 rounded-full border flex items-center justify-center transition-all shadow-2xs ${isAuthenticated ? 'bg-emerald-50/90 border-emerald-300/70 text-emerald-600' : 'bg-white/85 border-lm-line/75 text-lm-ink/65 hover:bg-white hover:text-lm-ink'}`}
+          >
+            {isAuthenticated ? <UnlockIcon className="w-[15px] h-[15px]" /> : <LockIcon className="w-[15px] h-[15px]" />}
           </button>
           {onSettings && (
             <button onClick={onSettings} className="w-8 h-8 rounded-full bg-white/75 border border-white/90 flex items-center justify-center text-sm hover:bg-white transition-all">⚙</button>

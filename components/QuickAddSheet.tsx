@@ -88,15 +88,15 @@ export function QuickAddSheet({
         onChange={handlePick}
       />
 
-      {/* Primary actions: Photo-first */}
+      {/* Primary actions: symmetrical warm stationery cards */}
       <div className="grid grid-cols-2 gap-3">
         <button
           type="button"
           onClick={triggerCamera}
-          className="group flex flex-col items-start gap-2.5 p-4 rounded-2xl bg-gradient-to-br from-lm-accent/18 via-lm-accent/10 to-white/75 border border-lm-accent/30 hover:border-lm-accent/55 active:scale-[0.98] transition-all text-left"
+          className="group flex flex-col items-start gap-2.5 p-4 rounded-2xl bg-white/85 border border-lm-accent/25 hover:border-lm-accent/55 hover:bg-white shadow-[0_2px_12px_-6px_rgba(173,124,87,0.22)] active:scale-[0.98] transition-all text-left"
         >
-          <span className="w-10 h-10 rounded-full bg-white/90 shadow-xs flex items-center justify-center text-lm-accent-deep group-hover:scale-105 transition-transform">
-            <CameraIcon className="w-5 h-5" />
+          <span className="lm-fab-warm w-10 h-10 rounded-full flex items-center justify-center group-hover:scale-105 transition-transform">
+            <CameraIcon className="w-[19px] h-[19px]" />
           </span>
           <div>
             <div className="text-[14px] font-bold text-lm-ink font-serif-cn leading-tight">拍一张</div>
@@ -107,10 +107,10 @@ export function QuickAddSheet({
         <button
           type="button"
           onClick={triggerAlbum}
-          className="group flex flex-col items-start gap-2.5 p-4 rounded-2xl bg-white/75 border border-lm-line/60 hover:border-lm-accent/45 hover:bg-white active:scale-[0.98] transition-all text-left"
+          className="group flex flex-col items-start gap-2.5 p-4 rounded-2xl bg-white/85 border border-lm-line/70 hover:border-lm-accent/45 hover:bg-white shadow-[0_2px_12px_-6px_rgba(120,78,48,0.14)] active:scale-[0.98] transition-all text-left"
         >
-          <span className="w-10 h-10 rounded-full bg-lm-accent/10 flex items-center justify-center text-lm-accent-deep group-hover:scale-105 transition-transform">
-            <AlbumIcon className="w-5 h-5" />
+          <span className="w-10 h-10 rounded-full bg-lm-accent/12 border border-lm-accent/20 flex items-center justify-center text-lm-accent-deep group-hover:scale-105 transition-transform">
+            <AlbumIcon className="w-[19px] h-[19px]" />
           </span>
           <div>
             <div className="text-[14px] font-bold text-lm-ink font-serif-cn leading-tight">从相册选</div>

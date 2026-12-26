@@ -89,21 +89,46 @@ body {
     0 1px 3px rgba(120,78,48,0.04);
 }
 
-/* 顶栏 / 底栏玻璃：内容从下面滑过去时才有明显的磨砂感 */
+/* 顶栏 / 底栏玻璃：足够实底确保背后文字不透字乱花，同时保留暖白磨砂层次 */
 .lm-glass-bar-top {
-  background: linear-gradient(180deg, rgba(255,252,248,0.76), rgba(251,248,244,0.56));
-  backdrop-filter: blur(22px) saturate(1.5);
-  -webkit-backdrop-filter: blur(22px) saturate(1.5);
-  border-bottom: 1px solid rgba(255,255,255,0.7);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 6px 20px -16px rgba(120,78,48,0.35);
+  background: linear-gradient(180deg, rgba(252,249,245,0.94), rgba(251,248,244,0.88));
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  border-bottom: 1px solid rgba(173,124,87,0.12);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.92), 0 6px 20px -16px rgba(120,78,48,0.22);
 }
 
 .lm-glass-bar-bottom {
-  background: linear-gradient(0deg, rgba(255,252,248,0.78), rgba(251,248,244,0.58));
-  backdrop-filter: blur(22px) saturate(1.5);
-  -webkit-backdrop-filter: blur(22px) saturate(1.5);
-  border-top: 1px solid rgba(255,255,255,0.7);
-  box-shadow: inset 0 -1px 0 rgba(255,255,255,0.9), 0 -6px 20px -16px rgba(120,78,48,0.35);
+  background: linear-gradient(0deg, rgba(252,249,245,0.96), rgba(251,248,244,0.92));
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  border-top: 1px solid rgba(173,124,87,0.13);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 -8px 24px -14px rgba(120,78,48,0.20);
+}
+
+/* 主操作暖金渐变胶囊 / 圆形按钮（手机底栏居中 + 与桌面端顶栏 + 记录共用） */
+.lm-fab-warm {
+  background:
+    radial-gradient(circle at 28% 22%, rgba(255,232,208,0.38) 0%, rgba(255,232,208,0) 58%),
+    linear-gradient(140deg, #D49C71 0%, var(--lm-accent) 46%, #9E6D49 100%);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.45),
+    inset 0 -1px 0 rgba(88,52,28,0.18),
+    0 6px 18px -4px rgba(158,109,73,0.44),
+    0 2px 5px -1px rgba(120,78,48,0.22);
+  transition: transform 0.2s cubic-bezier(.2,.8,.2,1), box-shadow 0.2s ease, filter 0.2s ease;
+}
+.lm-fab-warm:hover {
+  filter: brightness(1.03);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.52),
+    inset 0 -1px 0 rgba(88,52,28,0.18),
+    0 8px 22px -4px rgba(158,109,73,0.50),
+    0 3px 8px -1px rgba(120,78,48,0.24);
+}
+.lm-fab-warm:active {
+  transform: scale(0.95);
 }
 
 /* 选中态玻璃胶囊：导航栏 / 底栏共用。

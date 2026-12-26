@@ -80,3 +80,23 @@ export function PinIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+export function LockIcon({ className }: IconProps) {
+  return (
+    <svg {...base(className)}>
+      <rect x="5" y="10.5" width="14" height="10" rx="2.2" />
+      <path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7" />
+      <circle cx="12" cy="15.3" r="1.1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+export function UnlockIcon({ className }: IconProps) {
+  return (
+    <svg {...base(className)}>
+      <rect x="5" y="10.5" width="14" height="10" rx="2.2" />
+      <path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.1-1.8" />
+      <circle cx="12" cy="15.3" r="1.1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}

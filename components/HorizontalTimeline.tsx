@@ -250,8 +250,8 @@ export const HorizontalTimeline = memo(function HorizontalTimeline({
                   maxWidth: '80px',
                   fontSize: '11.5px',
                   fontWeight: isSelected ? 600 : 500,
-                  color: isSelected ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.55)',
-                  textShadow: '0 1px 3px rgba(0,0,0,0.45)',
+                  color: isSelected ? 'rgba(255,255,255,0.98)' : 'rgba(255,255,255,0.78)',
+                  textShadow: '0 1px 4px rgba(0,0,0,0.55)',
                   transition: `color 280ms ${EASE}`
                 }}
               >
@@ -263,9 +263,9 @@ export const HorizontalTimeline = memo(function HorizontalTimeline({
                   marginTop: '2px',
                   fontSize: '9.5px',
                   letterSpacing: '0.03em',
-                  color: isSelected ? 'var(--lm-blush)' : 'rgba(255,255,255,0.3)',
+                  color: isSelected ? 'var(--lm-blush)' : 'rgba(255,255,255,0.6)',
                   fontWeight: isSelected ? 600 : 400,
-                  textShadow: '0 1px 2px rgba(0,0,0,0.3)',
+                  textShadow: '0 1px 3px rgba(0,0,0,0.45)',
                   transition: `color 280ms ${EASE}`
                 }}
               >

@@ -18,14 +18,28 @@ export function HeroSection({
   children?: React.ReactNode;
 }) {
   const [heroIdx, setHeroIdx] = useState(0);
+  const [loadedMap, setLoadedMap] = useState<Record<number, boolean>>({});
   const [quoteIdx, setQuoteIdx] = useState(0);
   const [countdownIdx, setCountdownIdx] = useState(0);
 
+  const nextIdx = heroImages.length > 1 ? (heroIdx + 1) % heroImages.length : heroIdx;
+
+  // Seamless crossfade: only advance heroIdx once nextIdx has finished loading & decoding,
+  // while keeping at most 2 slides mounted in DOM to keep mobile RAM low.
   useEffect(() => {
     if (heroImages.length <= 1) return;
-    const t = setInterval(() => setHeroIdx(i => (i + 1) % heroImages.length), 6000);
+    const t = setInterval(() => {
+      setHeroIdx(curr => {
+        const candidate = (curr + 1) % heroImages.length;
+        return loadedMap[candidate] ? candidate : curr;
+      });
+    }, 6000);
     return () => clearInterval(t);
-  }, [heroImages.length]);
+  }, [heroImages.length, loadedMap]);
+
+  function markLoaded(idx: number) {
+    setLoadedMap(prev => (prev[idx] ? prev : { ...prev, [idx]: true }));
+  }
 
   useEffect(() => {
     if (quotes.length <= 1) return;
@@ -54,20 +68,47 @@ export function HeroSection({
 
   return (
     <section className="relative rounded-3xl overflow-hidden shadow-lg h-[clamp(360px,50svh,420px)] md:h-[clamp(350px,46svh,430px)] lg:h-[clamp(430px,52svh,500px)]" style={{ animation: 'slideUp 0.6s ease-out' }}>
-      {/* Image layer - only mount active + next slide to avoid keeping all 6 full-res bitmaps in mobile RAM */}
+      {/* Image layer - only mount active + next slide (eagerly decoded, zero blank flash) */}
       {heroImages.map((img, i) => {
-        const nextIdx = heroImages.length > 1 ? (heroIdx + 1) % heroImages.length : heroIdx;
         if (i !== heroIdx && i !== nextIdx) return null;
-        const style = { opacity: heroIdx === i ? 1 : 0, transition: 'opacity 1.5s' };
+        const isCurrent = heroIdx === i;
+        const style = {
+          opacity: isCurrent ? 1 : 0,
+          zIndex: isCurrent ? 1 : 0,
+          transition: 'opacity 1.5s ease-in-out'
+        };
         if (typeof img === 'string') {
           return (
-            <SafeImage key={i} src={img} alt="" fill sizes="100vw" priority={i === heroIdx} className="object-cover" style={style} />
+            <SafeImage
+              key={i}
+              src={img}
+              alt=""
+              fill
+              sizes="100vw"
+              loading="eager"
+              decoding="async"
+              unoptimized
+              onLoad={() => markLoaded(i)}
+              className="object-cover"
+              style={style}
+            />
           );
         }
         return (
           <picture key={i}>
             <source media="(max-width: 767px)" srcSet={img.mobile} />
-            <SafeImage src={img.web} alt="" fill sizes="100vw" priority={i === heroIdx} className="object-cover" style={style} />
+            <SafeImage
+              src={img.web}
+              alt=""
+              fill
+              sizes="100vw"
+              loading="eager"
+              decoding="async"
+              unoptimized
+              onLoad={() => markLoaded(i)}
+              className="object-cover"
+              style={style}
+            />
           </picture>
         );
       })}
@@ -75,12 +116,11 @@ export function HeroSection({
       {/* Top shadow for controls */}
       <div className="absolute top-0 left-0 right-0 h-16 bg-gradient-to-b from-black/30 to-transparent z-[1]" />
 
-      {/* 文字区暗斑：只在中央文字块后面聚焦压一层，不整图压暗。
-          亮封面（日落/雪山）上没有这层，白字会直接蒸发在高光里 */}
+      {/* 文字区暗斑：只在中央文字块后面聚焦压一层，提升亮日落/雪山封面的白字对比度 */}
       <div
         aria-hidden
         className="absolute inset-0 z-[2]"
-        style={{ background: 'radial-gradient(ellipse 62% 48% at 50% 33%, rgba(0,0,0,0.40), rgba(0,0,0,0.16) 55%, transparent 78%)' }}
+        style={{ background: 'radial-gradient(ellipse 68% 52% at 50% 34%, rgba(0,0,0,0.48), rgba(0,0,0,0.20) 56%, transparent 80%)' }}
       />
 
       {/* Top status indicator */}

@@ -174,7 +174,7 @@ export const EventPreviewCard = memo(function EventPreviewCard({
                 <button
                   onClick={onEdit}
                   title="编辑"
-                  className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] text-lm-ink-strong/35 hover:text-lm-ink-strong/70 hover:bg-white/70 transition-all"
+                  className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] text-lm-ink-strong/55 hover:text-lm-ink-strong/85 hover:bg-white/70 transition-all"
                 >
                   ✎
                 </button>
@@ -202,12 +202,16 @@ export const EventPreviewCard = memo(function EventPreviewCard({
                 没写描述就整块不渲染，空白本身就是留白，不挂占位句 */}
             <div className="relative mt-1.5 md:mt-2 flex-1 md:flex-none min-w-0 flex items-center md:items-start">
               {event.desc && (
-                <div className="relative w-full min-w-0 pl-2.5 md:pl-3">
-                  <span aria-hidden className="absolute left-0 top-[3px] bottom-[3px] w-[2px] rounded-full bg-gradient-to-b from-lm-accent/60 via-lm-accent/25 to-transparent" />
-                  <p className="text-xs md:text-[13px] leading-[1.55] md:leading-[1.75] text-lm-body/70 line-clamp-2 md:line-clamp-2">
-                    {event.desc}
-                  </p>
-                </div>
+                event.desc.trim().length > 2 ? (
+                  <div className="relative w-full min-w-0 pl-2.5 md:pl-3">
+                    <span aria-hidden className="absolute left-0 top-[3px] bottom-[3px] w-[2px] rounded-full bg-gradient-to-b from-lm-accent/60 via-lm-accent/25 to-transparent" />
+                    <p className="text-xs md:text-[13px] leading-[1.55] md:leading-[1.75] text-lm-body/70 line-clamp-2 md:line-clamp-2">
+                      {event.desc}
+                    </p>
+                  </div>
+                ) : (
+                  <p className="text-sm leading-none text-lm-body/75">{event.desc}</p>
+                )
               )}
             </div>
 
