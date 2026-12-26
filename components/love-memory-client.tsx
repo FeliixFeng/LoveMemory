@@ -11,7 +11,6 @@ import { EventDetail } from './EventDetail';
 import { EventModal } from './EventModal';
 import { MemoryFlashback } from './MemoryFlashback';
 import { StatsSection } from './StatsSection';
-import { FloatingAddButton } from './FloatingAddButton';
 import { Lightbox } from './Lightbox';
 import { Toast } from './Toast';
 import { ConfirmDialog } from './modals/ConfirmDialog';
@@ -63,7 +62,7 @@ function useAnimatedNum(target: number, duration = 900) {
 }
 
 export function LoveMemoryClient() {
-  const { tokenRef, setShowPin, pendingOp, withAuth, setFloatingButton } = useAuth();
+  const { tokenRef, setShowPin, pendingOp, withAuth, openQuickAdd } = useAuth();
   const { data, setData, mutate, loading, loadError, toast, setToast, loadData, saveSettings, days, nextDays, heroImages } = useAppData();
   const [confirm, setConfirm] = useState<{ title: string; message: string; danger?: boolean; onConfirm: () => void } | null>(null);
 
@@ -126,11 +125,6 @@ export function LoveMemoryClient() {
     }
   }, [data.events]);
 
-  useEffect(() => {
-    setFloatingButton(<FloatingAddButton onClick={() => withAuth(events.openEventCreate)} />);
-    return () => setFloatingButton(null);
-  }, [withAuth]);
-
   if (loading) return <main className="flex min-h-[60vh] items-center justify-center"><div className="lm-card rounded-full px-6 py-3 text-sm font-medium text-lm-body"><span className="mr-2">💕</span>加载中...</div></main>;
 
   if (loadError) return (
@@ -177,7 +171,7 @@ export function LoveMemoryClient() {
             }}
           />
         ) : (
-          <EmptyState onAdd={() => withAuth(events.openEventCreate)} />
+          <EmptyState onAdd={openQuickAdd} />
         )}
 
         <MemoryFlashback

@@ -28,12 +28,13 @@ export type EventDraft = {
 };
 
 export function EventModal({
-  editEvent, draft, setDraft, homeCity = '', saving = false, savingLabel = '', onSave, onDelete, onClose
+  editEvent, draft, setDraft, homeCity = '', initialPendingFiles, saving = false, savingLabel = '', onSave, onDelete, onClose
 }: {
   editEvent: Event | null;
   draft: EventDraft;
   setDraft: (fn: (d: EventDraft) => EventDraft) => void;
   homeCity?: string;
+  initialPendingFiles?: File[];
   saving?: boolean;
   savingLabel?: string;
   onSave: (pendingFiles: File[]) => void;
@@ -46,10 +47,17 @@ export function EventModal({
   const [cityQuery, setCityQuery] = useState('');
   const [cityManual, setCityManual] = useState(Boolean(editEvent));
   const [showEndDate, setShowEndDate] = useState(Boolean(draft.endDate));
-  const [pendingPhotos, setPendingPhotos] = useState<PendingPhoto[]>([]);
+  const [pendingPhotos, setPendingPhotos] = useState<PendingPhoto[]>(() => {
+    if (editEvent || !initialPendingFiles?.length) return [];
+    return initialPendingFiles.map((file, idx) => ({
+      id: `init-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 7)}`,
+      file,
+      previewUrl: URL.createObjectURL(file)
+    }));
+  });
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const albumInputRef = useRef<HTMLInputElement>(null);
-  const pendingUrlsRef = useRef<string[]>([]);
+  const pendingUrlsRef = useRef<string[]>(pendingPhotos.map(p => p.previewUrl));
 
   useEffect(() => {
     setCityManual(Boolean(editEvent));
