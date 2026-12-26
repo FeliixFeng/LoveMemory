@@ -210,7 +210,8 @@ jobs:
           docker-compose up -d --build
 
           echo "=== Local health check ==="
-          curl -fsS --retry 12 --retry-delay 3 http://127.0.0.1:3000/api/health
+          sleep 3
+          curl -fsS --retry 12 --retry-delay 3 --retry-connrefused --retry-all-errors http://127.0.0.1:3000/api/health
           echo ""
 
           docker image prune -f
@@ -220,5 +221,5 @@ jobs:
 
       - name: Verify public endpoint
         run: |
-          curl -fsS --retry 5 --retry-delay 3 https://lovexin.felixfeng.online/api/health
+          curl -fsS --retry 5 --retry-delay 3 --retry-connrefused --retry-all-errors https://lovexin.felixfeng.online/api/health
           echo ""
