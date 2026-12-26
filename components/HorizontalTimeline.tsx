@@ -33,11 +33,11 @@ function glassNode(active: boolean) {
       ? 'inset 0 1.5px 0 rgba(255,255,255,0.95), inset 0 -2px 6px rgba(20,14,10,0.08), 0 0 0 1px rgba(255,255,255,0.35), 0 10px 26px rgba(0,0,0,0.24)'
       : 'inset 0 1px 0 rgba(255,255,255,0.5), inset 0 -3px 7px rgba(20,14,10,0.12), 0 0 0 1px rgba(50,32,22,0.10), 0 3px 12px rgba(0,0,0,0.20)',
     backdropFilter: active
-      ? 'blur(22px) saturate(1.35) brightness(1.10)'
-      : 'blur(18px) saturate(1.25)',
+      ? 'blur(12px) saturate(1.25) brightness(1.08)'
+      : undefined,
     WebkitBackdropFilter: active
-      ? 'blur(22px) saturate(1.35) brightness(1.10)'
-      : 'blur(18px) saturate(1.25)'
+      ? 'blur(12px) saturate(1.25) brightness(1.08)'
+      : undefined
   } as const;
 }
 

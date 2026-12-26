@@ -54,18 +54,20 @@ export function HeroSection({
 
   return (
     <section className="relative rounded-3xl overflow-hidden shadow-lg h-[clamp(360px,50svh,420px)] md:h-[clamp(350px,46svh,430px)] lg:h-[clamp(430px,52svh,500px)]" style={{ animation: 'slideUp 0.6s ease-out' }}>
-      {/* Image layer - base */}
+      {/* Image layer - only mount active + next slide to avoid keeping all 6 full-res bitmaps in mobile RAM */}
       {heroImages.map((img, i) => {
+        const nextIdx = heroImages.length > 1 ? (heroIdx + 1) % heroImages.length : heroIdx;
+        if (i !== heroIdx && i !== nextIdx) return null;
         const style = { opacity: heroIdx === i ? 1 : 0, transition: 'opacity 1.5s' };
         if (typeof img === 'string') {
           return (
-            <SafeImage key={i} src={img} alt="" fill sizes="100vw" priority={i === 0} className="object-cover" style={style} />
+            <SafeImage key={i} src={img} alt="" fill sizes="100vw" priority={i === heroIdx} className="object-cover" style={style} />
           );
         }
         return (
           <picture key={i}>
             <source media="(max-width: 767px)" srcSet={img.mobile} />
-            <SafeImage src={img.web} alt="" fill sizes="100vw" priority={i === 0} className="object-cover" style={style} />
+            <SafeImage src={img.web} alt="" fill sizes="100vw" priority={i === heroIdx} className="object-cover" style={style} />
           </picture>
         );
       })}
