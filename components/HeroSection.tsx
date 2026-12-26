@@ -113,79 +113,98 @@ export function HeroSection({
         );
       })}
 
-      {/* Top shadow for controls */}
-      <div className="absolute top-0 left-0 right-0 h-16 bg-gradient-to-b from-black/30 to-transparent z-[1]" />
+      {/* Top soft vignette for countdown ticket legibility */}
+      <div className="absolute top-0 left-0 right-0 h-20 bg-gradient-to-b from-black/28 to-transparent z-[1]" />
 
       {/* 文字区暗斑：只在中央文字块后面聚焦压一层，提升亮日落/雪山封面的白字对比度 */}
       <div
         aria-hidden
         className="absolute inset-0 z-[2]"
-        style={{ background: 'radial-gradient(ellipse 68% 52% at 50% 34%, rgba(0,0,0,0.48), rgba(0,0,0,0.20) 56%, transparent 80%)' }}
+        style={{ background: 'radial-gradient(ellipse 68% 54% at 50% 34%, rgba(0,0,0,0.46), rgba(0,0,0,0.18) 56%, transparent 80%)' }}
       />
 
-      {/* Top status indicator */}
-      <div className="absolute top-3 left-3 z-10">
-        <div className="px-2 py-0.5 rounded-full bg-black/25 text-[9px] text-emerald-400 font-medium tracking-wide" style={{ fontFamily: 'var(--lm-font-display)' }}>
-          {'LOVING'}
-        </div>
-      </div>
-
-      {/* Countdown card - top right —— 高透明玻璃：底色压到很淡、白字带影保证可读 */}
+      {/* Countdown ticket - top right (minimal translucent glass, no system emojis) */}
       {nextDays > 0 && (
-        <div className="absolute top-2.5 right-2.5 md:top-3 md:right-3 z-10">
+        <div className="absolute top-3 right-3 md:top-4 md:right-4 z-10">
           <div
-            className="px-2.5 py-1.5 md:px-3 md:py-2 rounded-2xl text-center border border-white/20 min-w-[64px] md:min-w-[72px]"
+            className="px-3 py-1.5 md:px-3.5 md:py-2 rounded-2xl text-center border border-white/25 min-w-[68px] md:min-w-[78px]"
             style={{
-              background: 'linear-gradient(140deg, rgba(255,255,255,0.16), rgba(255,255,255,0.05) 50%, rgba(255,240,228,0.10))',
-              backdropFilter: 'blur(12px) saturate(1.4)',
-              WebkitBackdropFilter: 'blur(12px) saturate(1.4)',
-              boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.35), 0 2px 10px rgba(0,0,0,0.12)'
+              background: 'linear-gradient(145deg, rgba(255,255,255,0.18), rgba(255,255,255,0.06) 55%, rgba(255,240,228,0.10))',
+              backdropFilter: 'blur(14px) saturate(1.3)',
+              WebkitBackdropFilter: 'blur(14px) saturate(1.3)',
+              boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.38), 0 4px 14px rgba(0,0,0,0.14)'
             }}
           >
             {countdowns.length > 0 ? (
               <>
-                <div className="text-[9.5px] md:text-[10px] mb-0.5">{countdowns[countdownIdx]?.emoji || '💝'} <span className="text-white/75">{countdowns[countdownIdx]?.label || ''}</span></div>
-                <div className="text-base md:text-lg font-bold text-white leading-none" style={{ fontFamily: 'var(--lm-font-display)', textShadow: '0 2px 10px rgba(0,0,0,0.5)' }}>
+                <div className="text-[9.5px] md:text-[10px] tracking-[0.04em] text-white/82 mb-0.5 truncate max-w-[84px]">
+                  {countdowns[countdownIdx]?.label || '倒计时'}
+                </div>
+                <div className="text-[19px] md:text-[21px] font-semibold text-white leading-none tabular-nums" style={{ fontFamily: 'var(--lm-font-display)', textShadow: '0 2px 10px rgba(0,0,0,0.45)' }}>
                   {countdownDays[countdownIdx] === Infinity ? '--' : countdownDays[countdownIdx]}
                 </div>
-                <div className="text-[9px] text-white/60 mt-0.5">天后</div>
+                <div className="text-[8.5px] tracking-[0.14em] text-white/65 mt-0.5">天后</div>
               </>
             ) : (
               <>
-                <div className="text-[10px] text-white/75 mb-0.5">💝 纪念日</div>
-                <div className="text-base md:text-lg font-bold text-white leading-none" style={{ fontFamily: 'var(--lm-font-display)', textShadow: '0 2px 10px rgba(0,0,0,0.5)' }}>
+                <div className="text-[9.5px] md:text-[10px] tracking-[0.04em] text-white/82 mb-0.5">纪念日</div>
+                <div className="text-[19px] md:text-[21px] font-semibold text-white leading-none tabular-nums" style={{ fontFamily: 'var(--lm-font-display)', textShadow: '0 2px 10px rgba(0,0,0,0.45)' }}>
                   {nextDays}
                 </div>
-                <div className="text-[9px] text-white/60 mt-0.5">天后</div>
+                <div className="text-[8.5px] tracking-[0.14em] text-white/65 mt-0.5">天后</div>
               </>
             )}
           </div>
         </div>
       )}
 
-      {/* Info overlay - upper center */}
-      <div className="absolute inset-0 flex flex-col items-center text-white text-center z-[4] px-6 pointer-events-none pt-10 md:pt-8">
-        <span className="text-[13px] md:text-sm font-medium text-white/90 tracking-[0.18em] md:tracking-[0.3em] uppercase" style={{ fontFamily: 'var(--lm-font-display)', textShadow: '0 1px 10px rgba(0,0,0,0.45)' }}>TOGETHER FOR</span>
-        <div className="flex items-baseline mt-1">
-          <span className="text-6xl md:text-7xl font-bold leading-none" style={{ fontFamily: 'var(--lm-font-serif)', textShadow: '0 2px 14px rgba(0,0,0,0.55), 0 0 40px rgba(0,0,0,0.25)' }}>{animDays}</span>
-          <span className="text-xl font-light italic opacity-70 ml-2 mb-1" style={{ fontFamily: 'var(--lm-font-display)', textShadow: '0 2px 12px rgba(0,0,0,0.5)' }}>Days</span>
+      {/* Info overlay - editorial poster stack */}
+      <div className="absolute inset-0 flex flex-col items-center text-white text-center z-[4] px-6 pointer-events-none pt-12 md:pt-10">
+        <span
+          className="text-[10px] md:text-[11px] font-medium text-white/80 tracking-[0.38em] uppercase"
+          style={{ fontFamily: 'var(--lm-font-display)', textShadow: '0 1px 8px rgba(0,0,0,0.4)' }}
+        >
+          TOGETHER FOR
+        </span>
+        <div className="flex items-baseline mt-1.5">
+          <span
+            className="text-[58px] md:text-[74px] font-semibold leading-[0.95] tracking-[-0.02em] tabular-nums"
+            style={{ fontFamily: 'var(--lm-font-serif)', textShadow: '0 4px 20px rgba(0,0,0,0.48), 0 0 40px rgba(0,0,0,0.2)' }}
+          >
+            {animDays}
+          </span>
+          <span
+            className="text-[17px] md:text-[20px] font-light italic text-white/75 ml-2.5 mb-1 tracking-[0.04em]"
+            style={{ fontFamily: 'var(--lm-font-display)', textShadow: '0 2px 12px rgba(0,0,0,0.45)' }}
+          >
+            Days
+          </span>
         </div>
+
+        <span aria-hidden className="w-8 h-px bg-white/40 my-3 rounded-full" />
+
         {quotes.length > 0 && (
           <p
-            className="text-[11px] text-white/85 italic mt-2"
-            style={{ fontFamily: 'var(--lm-font-serif)', textShadow: '0 2px 10px rgba(0,0,0,0.6)' }}
+            className="text-[12px] md:text-[13.5px] text-white/90 tracking-[0.06em] max-w-[85%] truncate"
+            style={{ fontFamily: 'var(--lm-font-serif)', textShadow: '0 2px 12px rgba(0,0,0,0.55)' }}
           >
-            "{quotes[quoteIdx]?.content}"
+            {quotes[quoteIdx]?.content}
           </p>
         )}
-        <div className="flex items-center gap-3 mt-2 text-sm text-white/90" style={{ textShadow: '0 1px 8px rgba(0,0,0,0.5)' }}>
-          <span>📅 {fmt(startDate)}</span><span>·</span><span>⏰ 下次 {nextDays} 天</span>
+
+        <div
+          className="flex items-center gap-2.5 mt-2.5 text-[10.5px] md:text-[11px] tracking-[0.14em] text-white/75 uppercase tabular-nums"
+          style={{ fontFamily: 'var(--lm-font-display)', textShadow: '0 1px 8px rgba(0,0,0,0.5)' }}
+        >
+          <span>{fmt(startDate)}</span>
+          <span aria-hidden className="w-1 h-1 rounded-full bg-white/50" />
+          <span className="tracking-[0.08em]">下次纪念 {nextDays} 天</span>
         </div>
       </div>
 
       {/* Timeline overlay - bottom of image */}
       {children && (
-        <div className="absolute bottom-0 left-0 right-0 z-[3] bg-gradient-to-t from-black/50 via-black/20 to-transparent pt-10 pb-3">
+        <div className="absolute bottom-0 left-0 right-0 z-[3] bg-gradient-to-t from-black/60 via-black/24 to-transparent pt-12 pb-3">
           {children}
         </div>
       )}

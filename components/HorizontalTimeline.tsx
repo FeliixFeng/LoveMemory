@@ -28,10 +28,10 @@ function glassNode(active: boolean) {
     background: active
       ? 'linear-gradient(150deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0.05) 46%, rgba(20,14,10,0.07) 100%)'
       : 'linear-gradient(150deg, rgba(255,255,255,0.26) 0%, rgba(255,255,255,0.06) 45%, rgba(20,14,10,0.10) 100%)',
-    border: active ? '1px solid rgba(255,255,255,0.85)' : '1px solid rgba(255,255,255,0.40)',
+    border: active ? '1px solid rgba(255,255,255,0.88)' : '1px solid rgba(255,255,255,0.32)',
     boxShadow: active
-      ? 'inset 0 1.5px 0 rgba(255,255,255,0.95), inset 0 -2px 6px rgba(20,14,10,0.08), 0 0 0 1px rgba(255,255,255,0.35), 0 10px 26px rgba(0,0,0,0.24)'
-      : 'inset 0 1px 0 rgba(255,255,255,0.5), inset 0 -3px 7px rgba(20,14,10,0.12), 0 0 0 1px rgba(50,32,22,0.10), 0 3px 12px rgba(0,0,0,0.20)',
+      ? 'inset 0 1.5px 0 rgba(255,255,255,0.92), inset 0 -2px 6px rgba(20,14,10,0.08), 0 0 0 1px rgba(255,255,255,0.30), 0 8px 22px rgba(0,0,0,0.22)'
+      : 'inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -3px 7px rgba(20,14,10,0.12), 0 0 0 1px rgba(50,32,22,0.08), 0 3px 10px rgba(0,0,0,0.16)',
     backdropFilter: active
       ? 'blur(12px) saturate(1.25) brightness(1.08)'
       : undefined,
@@ -223,7 +223,7 @@ export const HorizontalTimeline = memo(function HorizontalTimeline({
                       width: `${size + 62}px`,
                       height: `${size + 62}px`,
                       background:
-                        'radial-gradient(circle, rgba(255,255,255,0.62) 0%, rgba(255,248,238,0.20) 46%, rgba(255,248,238,0) 72%)',
+                        'radial-gradient(circle, rgba(255,255,255,0.46) 0%, rgba(255,248,238,0.16) 46%, rgba(255,248,238,0) 72%)',
                       filter: 'blur(8px)',
                       animation: 'lm-breathe 3.6s ease-in-out infinite'
                     }}
