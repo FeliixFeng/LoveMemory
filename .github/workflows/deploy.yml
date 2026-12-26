@@ -41,7 +41,7 @@ jobs:
         run: npm test
 
   build:
-    name: Build Standalone Bundle (node:20-alpine)
+    name: Build Standalone App Bundle (node:20-alpine)
     needs: verify
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -68,50 +68,44 @@ jobs:
           NEXT_TELEMETRY_DISABLED: "1"
         run: npx next build
 
-      - name: Package runtime bundle
+      - name: Package lightweight app bundle
         shell: sh
         run: |
           set -eu
-          rm -rf runtime
-          mkdir -p runtime/standalone runtime/static runtime/public runtime/prisma runtime/prisma-client
-          cp -r .next/standalone/. runtime/standalone/
-          cp -r .next/static/. runtime/static/
-          cp -r public/. runtime/public/
-          rm -rf runtime/public/uploads
-          cp -r prisma/. runtime/prisma/
-          cp -r node_modules/.prisma/. runtime/prisma-client/
-          tar -czf "$RUNNER_TEMP/runtime.tar.gz" runtime
-          ls -lh "$RUNNER_TEMP/runtime.tar.gz"
+          rm -rf "$RUNNER_TEMP/pkg"
+          mkdir -p "$RUNNER_TEMP/pkg/standalone-app" "$RUNNER_TEMP/pkg/static" "$RUNNER_TEMP/pkg/prisma"
+          # Only app code & static assets (node_modules lives persistently on ali1)
+          cp -r .next/standalone/.next "$RUNNER_TEMP/pkg/standalone-app/.next"
+          cp .next/standalone/server.js "$RUNNER_TEMP/pkg/standalone-app/server.js"
+          cp .next/standalone/package.json "$RUNNER_TEMP/pkg/standalone-app/package.json"
+          cp -r .next/static/. "$RUNNER_TEMP/pkg/static/"
+          cp -r prisma/. "$RUNNER_TEMP/pkg/prisma/"
+          tar -czf "$RUNNER_TEMP/app-bundle.tar.gz" -C "$RUNNER_TEMP/pkg" standalone-app static prisma
+          ls -lh "$RUNNER_TEMP/app-bundle.tar.gz"
 
-      - name: Upload runtime bundle artifact
+      - name: Upload app bundle artifact
         uses: actions/upload-artifact@v4
         with:
-          name: runtime-bundle
-          path: ${{ runner.temp }}/runtime.tar.gz
+          name: app-bundle
+          path: ${{ runner.temp }}/app-bundle.tar.gz
           retention-days: 1
           if-no-files-found: error
 
   deploy:
-    name: Sync Bundle & Restart on ali1
+    name: Upload Thin Bundle & Restart on ali1
     needs: [verify, build]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 8
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Download runtime bundle artifact
+      - name: Download app bundle artifact
         uses: actions/download-artifact@v4
         with:
-          name: runtime-bundle
+          name: app-bundle
           path: ${{ runner.temp }}/bundle
-
-      - name: Extract runtime bundle
-        run: |
-          set -euo pipefail
-          tar -xzf "$RUNNER_TEMP/bundle/runtime.tar.gz" -C "$RUNNER_TEMP/bundle"
-          ls -la "$RUNNER_TEMP/bundle/runtime"
 
       - name: Configure SSH client
         env:
@@ -150,11 +144,13 @@ jobs:
           AVAIL_MB=$(df -Pm / | awk 'NR==2 {print $4}')
           AVAIL_MEM_MB=$(free -m | awk '/^Mem:/ {print $7}')
           echo "Disk available: ${AVAIL_MB}MB, Memory available: ${AVAIL_MEM_MB}MB"
-          df -h /
-          free -h
 
           if [ "$AVAIL_MB" -lt 2048 ]; then
             echo "Insufficient disk space (<2048MB), aborting deploy"
+            exit 1
+          fi
+          if [ ! -d /data/app/love-memory/runtime/node_modules ]; then
+            echo "Missing /data/app/love-memory/runtime/node_modules on server (seed it once from existing container)"
             exit 1
           fi
 
@@ -167,48 +163,50 @@ jobs:
             docker tag love-memory-app:latest "love-memory-app:rollback-${TS}"
           fi
 
-          # 保留最近 5 份数据备份与最近 3 个回滚镜像标签
           ls -1t /data/backups/lm-data-*.tar.gz 2>/dev/null | tail -n +6 | xargs -r rm -f
           ls -1t /data/backups/lm-uploads-*.tar.gz 2>/dev/null | tail -n +6 | xargs -r rm -f
           docker images --format '{{.Repository}}:{{.Tag}}' love-memory-app | grep ':rollback-' | sort -r | tail -n +4 | xargs -r docker rmi || true
-
           echo "Backup complete: ${TS}"
           EOF
 
-      - name: Sync prebuilt runtime & Docker config to ali1
+      - name: Upload app bundle & config to ali1
         run: |
           set -euo pipefail
+          ls -lh "$RUNNER_TEMP/bundle/app-bundle.tar.gz"
+
+          scp "$RUNNER_TEMP/bundle/app-bundle.tar.gz" deploy-target:/tmp/lm-app-bundle.tar.gz
+
           RSYNC_SSH=(--rsync-path="sudo -u user rsync")
-
-          echo "=== Ensure runtime dir ==="
-          ssh deploy-target 'sudo -u user mkdir -p /data/app/love-memory/runtime'
-
-          echo "=== Sync Dockerfile / docker-compose.yml / .dockerignore ==="
           rsync -azi "${RSYNC_SSH[@]}" \
             "${GITHUB_WORKSPACE}/Dockerfile" \
             "${GITHUB_WORKSPACE}/docker-compose.yml" \
             "${GITHUB_WORKSPACE}/.dockerignore" \
             deploy-target:/data/app/love-memory/
 
-          echo "=== Sync runtime/ (incremental, deletes only stale files inside runtime/) ==="
-          rsync -azi --delete "${RSYNC_SSH[@]}" \
-            "$RUNNER_TEMP/bundle/runtime/" \
-            deploy-target:/data/app/love-memory/runtime/
+          # Only sync static public assets when changed (never touch uploads/)
+          rsync -azi --delete --exclude='uploads' --exclude='uploads/**' "${RSYNC_SSH[@]}" \
+            "${GITHUB_WORKSPACE}/public/" \
+            deploy-target:/data/app/love-memory/runtime/public/
 
-      - name: Rebuild thin runtime image & restart on ali1
+      - name: Extract bundle, rebuild thin image & restart on ali1
         run: |
           ssh deploy-target 'bash -s' <<'EOF'
           set -euo pipefail
           cd /data/app/love-memory
 
-          mkdir -p public/uploads data
+          mkdir -p public/uploads data runtime
           if [ ! -f .env.production ]; then
             echo "Missing .env.production on server"
             exit 1
           fi
           chmod 600 .env.production
 
-          # Pure COPY image build (seconds, zero compilation, no impact on other containers)
+          rm -rf runtime/standalone-app runtime/static runtime/prisma
+          tar -xzf /tmp/lm-app-bundle.tar.gz -C runtime
+          rm -f /tmp/lm-app-bundle.tar.gz
+          chown -R user:user runtime/standalone-app runtime/static runtime/prisma
+
+          # Pure COPY image build (seconds, zero compilation, zero impact on nexus/frps)
           docker-compose up -d --build
 
           echo "=== Local health check ==="

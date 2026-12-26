@@ -8,11 +8,11 @@ ENV NODE_ENV=production
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
 
-COPY runtime/standalone ./
+COPY runtime/node_modules ./node_modules
+COPY runtime/standalone-app ./
 COPY runtime/static ./.next/static
 COPY runtime/public ./public
 COPY runtime/prisma ./prisma
-COPY runtime/prisma-client ./node_modules/.prisma
 
 EXPOSE 3000
 
