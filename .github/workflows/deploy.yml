@@ -9,7 +9,6 @@ on:
       - ".gitignore"
   workflow_dispatch:
 
-# 绝不允许同一时间跑两轮构建，也不允许中途取消正在构建的任务（防止 2核2G 打爆 IOPS）
 concurrency:
   group: production-deploy
   cancel-in-progress: false
@@ -41,15 +40,78 @@ jobs:
       - name: Run tests
         run: npm test
 
-  deploy:
-    name: Backup, Sync & Safe Build on ali1
+  build:
+    name: Build Standalone Bundle (node:20-alpine)
     needs: verify
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    container: node:20-alpine
+    timeout-minutes: 10
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
+      - name: Install dependencies
+        shell: sh
+        run: npm ci
+
+      - name: Generate Prisma client
+        shell: sh
+        env:
+          DATABASE_URL: file:/tmp/build.sqlite
+        run: npx prisma generate
+
+      - name: Build Next.js standalone
+        shell: sh
+        env:
+          DATABASE_URL: file:/tmp/build.sqlite
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: npx next build
+
+      - name: Package runtime bundle
+        shell: sh
+        run: |
+          set -eu
+          rm -rf runtime
+          mkdir -p runtime/standalone runtime/static runtime/public runtime/prisma runtime/prisma-client
+          cp -r .next/standalone/. runtime/standalone/
+          cp -r .next/static/. runtime/static/
+          cp -r public/. runtime/public/
+          rm -rf runtime/public/uploads
+          cp -r prisma/. runtime/prisma/
+          cp -r node_modules/.prisma/. runtime/prisma-client/
+          tar -czf "$RUNNER_TEMP/runtime.tar.gz" runtime
+          ls -lh "$RUNNER_TEMP/runtime.tar.gz"
+
+      - name: Upload runtime bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: runtime-bundle
+          path: ${{ runner.temp }}/runtime.tar.gz
+          retention-days: 1
+          if-no-files-found: error
+
+  deploy:
+    name: Sync Bundle & Restart on ali1
+    needs: [verify, build]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Download runtime bundle artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: runtime-bundle
+          path: ${{ runner.temp }}/bundle
+
+      - name: Extract runtime bundle
+        run: |
+          set -euo pipefail
+          tar -xzf "$RUNNER_TEMP/bundle/runtime.tar.gz" -C "$RUNNER_TEMP/bundle"
+          ls -la "$RUNNER_TEMP/bundle/runtime"
 
       - name: Configure SSH client
         env:
@@ -80,7 +142,7 @@ jobs:
           } > ~/.ssh/config
           chmod 600 ~/.ssh/config
 
-      - name: Pre-flight resource check & backup on ali1
+      - name: Pre-flight check & backup on ali1
         run: |
           ssh deploy-target 'bash -s' <<'EOF'
           set -euo pipefail
@@ -91,27 +153,21 @@ jobs:
           df -h /
           free -h
 
-          if [ "$AVAIL_MB" -lt 3072 ]; then
-            echo "Insufficient disk space (<3072MB), aborting deploy"
-            exit 1
-          fi
-          if [ "$AVAIL_MEM_MB" -lt 300 ]; then
-            echo "Insufficient available memory (<300MB), aborting deploy"
+          if [ "$AVAIL_MB" -lt 2048 ]; then
+            echo "Insufficient disk space (<2048MB), aborting deploy"
             exit 1
           fi
 
           TS=$(date +%Y%m%d-%H%M%S)
           mkdir -p /data/backups
           cd /data/app/love-memory
-          tar czf "/data/backups/lm-src-${TS}.tar.gz" --exclude=node_modules --exclude=.next --exclude=data --exclude=public/uploads .
           tar czf "/data/backups/lm-data-${TS}.tar.gz" data
           tar czf "/data/backups/lm-uploads-${TS}.tar.gz" public/uploads
           if docker image inspect love-memory-app:latest >/dev/null 2>&1; then
             docker tag love-memory-app:latest "love-memory-app:rollback-${TS}"
           fi
 
-          # 保留最近 5 份压缩备份与最近 3 个回滚镜像标签
-          ls -1t /data/backups/lm-src-*.tar.gz 2>/dev/null | tail -n +6 | xargs -r rm -f
+          # 保留最近 5 份数据备份与最近 3 个回滚镜像标签
           ls -1t /data/backups/lm-data-*.tar.gz 2>/dev/null | tail -n +6 | xargs -r rm -f
           ls -1t /data/backups/lm-uploads-*.tar.gz 2>/dev/null | tail -n +6 | xargs -r rm -f
           docker images --format '{{.Repository}}:{{.Tag}}' love-memory-app | grep ':rollback-' | sort -r | tail -n +4 | xargs -r docker rmi || true
@@ -119,32 +175,27 @@ jobs:
           echo "Backup complete: ${TS}"
           EOF
 
-      - name: Sync repository to server (dry-run then apply)
+      - name: Sync prebuilt runtime & Docker config to ali1
         run: |
           set -euo pipefail
-          RSYNC_OPTS=(
-            --rsync-path="sudo -u user rsync"
-            --exclude '.git'
-            --exclude '.github'
-            --exclude '.next'
-            --exclude 'node_modules'
-            --exclude '/data'
-            --exclude 'public/uploads'
-            --exclude '.env.local'
-            --exclude '.env.production'
-            --exclude '.DS_Store'
-            --exclude '.idea'
-            --exclude '.claude'
-            --exclude 'tsconfig.tsbuildinfo'
-          )
+          RSYNC_SSH=(--rsync-path="sudo -u user rsync")
 
-          echo "=== rsync dry-run ==="
-          rsync -azni --delete "${RSYNC_OPTS[@]}" "${GITHUB_WORKSPACE}/" deploy-target:/data/app/love-memory/
+          echo "=== Ensure runtime dir ==="
+          ssh deploy-target 'sudo -u user mkdir -p /data/app/love-memory/runtime'
 
-          echo "=== rsync apply ==="
-          rsync -azi --delete "${RSYNC_OPTS[@]}" "${GITHUB_WORKSPACE}/" deploy-target:/data/app/love-memory/
+          echo "=== Sync Dockerfile / docker-compose.yml / .dockerignore ==="
+          rsync -azi "${RSYNC_SSH[@]}" \
+            "${GITHUB_WORKSPACE}/Dockerfile" \
+            "${GITHUB_WORKSPACE}/docker-compose.yml" \
+            "${GITHUB_WORKSPACE}/.dockerignore" \
+            deploy-target:/data/app/love-memory/
 
-      - name: Safe Docker build & restart on ali1
+          echo "=== Sync runtime/ (incremental, deletes only stale files inside runtime/) ==="
+          rsync -azi --delete "${RSYNC_SSH[@]}" \
+            "$RUNNER_TEMP/bundle/runtime/" \
+            deploy-target:/data/app/love-memory/runtime/
+
+      - name: Rebuild thin runtime image & restart on ali1
         run: |
           ssh deploy-target 'bash -s' <<'EOF'
           set -euo pipefail
@@ -157,33 +208,13 @@ jobs:
           fi
           chmod 600 .env.production
 
-          FREELLMA_WAS_RUNNING=false
-          if docker ps --format '{{.Names}}' | grep -qx 'freellmapi'; then
-            FREELLMA_WAS_RUNNING=true
-            echo "Stopping freellmapi to free memory during build..."
-            docker stop freellmapi
-          fi
-
-          cleanup() {
-            if [ "$FREELLMA_WAS_RUNNING" = "true" ]; then
-              echo "Restoring freellmapi..."
-              docker start freellmapi >/dev/null 2>&1 || true
-            fi
-          }
-          trap cleanup EXIT
-
+          # Pure COPY image build (seconds, zero compilation, no impact on other containers)
           docker-compose up -d --build
-
-          if [ "$FREELLMA_WAS_RUNNING" = "true" ]; then
-            docker start freellmapi
-            FREELLMA_WAS_RUNNING=false
-          fi
 
           echo "=== Local health check ==="
           curl -fsS --retry 12 --retry-delay 3 http://127.0.0.1:3000/api/health
           echo ""
 
-          # 只清无主悬空层，保留构建缓存保障增量构建速度
           docker image prune -f
           free -h
           docker ps --format "table {{.Names}}\t{{.Status}}"
