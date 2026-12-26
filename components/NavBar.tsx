@@ -44,19 +44,19 @@ export function NavBar({ isAuthenticated, onSettings, onPin, onAdd, coupleNames 
           {namesLabel && (
             <span className="text-[10px] tracking-[0.18em] text-lm-accent/80 font-display shrink-0">{namesLabel}</span>
           )}
-          <span className="w-px h-4 bg-lm-accent/40" />
-          <div className="flex items-center gap-0.5">
+          <span className="w-px h-4 bg-lm-accent/35 mx-1" />
+          <div className="flex items-center gap-1">
             {NAV_LINKS.map(link => {
               const active = pathname === link.href;
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`relative px-3 py-1.5 text-xs rounded-full transition-all duration-300 flex items-center gap-1.5 ${active
+                  className={`relative px-3.5 py-1.5 text-xs rounded-full transition-all duration-300 flex items-center gap-1.5 active:scale-[0.96] ${active
                     ? 'lm-glass-pill text-lm-accent-deep font-semibold'
                     : 'text-lm-ink-strong/55 hover:text-lm-ink-strong/85 hover:bg-white/65'}`}
                 >
-                  <link.Icon className={`w-4 h-4 leading-none transition-transform duration-300 ${active ? 'scale-110' : ''}`} />
+                  <link.Icon className={`w-4 h-4 leading-none transition-transform duration-300 ${active ? 'scale-[1.06]' : ''}`} />
                   {link.label}
                 </Link>
               );
@@ -84,7 +84,7 @@ export function NavBar({ isAuthenticated, onSettings, onPin, onAdd, coupleNames 
             <button
               type="button"
               onClick={onAdd}
-              className="lm-fab-warm hidden md:inline-flex items-center gap-1 h-8 px-3.5 mr-1.5 rounded-full text-[11.5px] font-medium tracking-[0.02em]"
+              className="lm-fab-warm hidden md:inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-[11.5px] font-medium tracking-[0.02em]"
             >
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2.4} viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14m7-7H5" />
@@ -92,14 +92,15 @@ export function NavBar({ isAuthenticated, onSettings, onPin, onAdd, coupleNames 
               <span>记录</span>
             </button>
           )}
-          <div className="hidden md:flex flex-col items-end mr-1.5">
-            <span className="text-[9px] font-bold tracking-[0.2em] text-lm-accent uppercase font-display">TODAY</span>
-            <span suppressHydrationWarning className="text-xs font-semibold text-lm-ink tabular-nums">{new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+          <span className="hidden md:block w-px h-4 bg-lm-line/90 mx-1" aria-hidden />
+          <div className="hidden md:flex flex-col items-end mr-1">
+            <span className="text-[8.5px] font-semibold tracking-[0.22em] text-lm-accent uppercase font-display leading-none mb-0.5">TODAY</span>
+            <span suppressHydrationWarning className="text-[11.5px] font-semibold text-lm-ink tabular-nums leading-none">{new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
           </div>
           <Link
             href="/more"
             aria-label="更多与设置"
-            className={`md:hidden w-8 h-8 rounded-full border flex items-center justify-center transition-all shadow-2xs ${pathname === '/more' ? 'lm-glass-pill text-lm-accent-deep border-lm-accent/35' : 'bg-white/85 border-lm-line/75 text-lm-ink/65 hover:bg-white hover:text-lm-ink'}`}
+            className={`md:hidden w-8 h-8 rounded-full flex items-center justify-center ${pathname === '/more' ? 'lm-glass-pill text-lm-accent-deep' : 'lm-glass-icon-btn'}`}
           >
             <MoreIcon className="w-4 h-4" />
           </Link>
@@ -107,7 +108,7 @@ export function NavBar({ isAuthenticated, onSettings, onPin, onAdd, coupleNames 
             suppressHydrationWarning
             onClick={onPin}
             aria-label={isAuthenticated ? '锁定编辑' : '验证 PIN 解锁'}
-            className={`w-8 h-8 rounded-full border flex items-center justify-center transition-all shadow-2xs ${isAuthenticated ? 'bg-emerald-50/90 border-emerald-300/70 text-emerald-600' : 'bg-white/85 border-lm-line/75 text-lm-ink/65 hover:bg-white hover:text-lm-ink'}`}
+            className={`w-8 h-8 rounded-full flex items-center justify-center ${isAuthenticated ? 'bg-emerald-50/92 border border-emerald-300/75 text-emerald-600 shadow-xs active:scale-[0.93] transition-transform' : 'lm-glass-icon-btn'}`}
           >
             {isAuthenticated ? <UnlockIcon className="w-[15px] h-[15px]" /> : <LockIcon className="w-[15px] h-[15px]" />}
           </button>

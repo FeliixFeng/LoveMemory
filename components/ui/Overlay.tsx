@@ -150,7 +150,7 @@ export function Overlay({
       style={{ zIndex: Z_LAYER[layer] }}
     >
       <div
-        className={`absolute inset-0 ${backdropClassName} animate-[fadeIn_0.2s_ease-out]`}
+        className={`absolute inset-0 ${backdropClassName} backdrop-blur-[2px] animate-[fadeIn_0.22s_cubic-bezier(0.22,1,0.36,1)]`}
         onClick={closeOnBackdrop ? onClose : undefined}
         aria-hidden="true"
       />
@@ -160,7 +160,7 @@ export function Overlay({
         aria-modal="true"
         aria-labelledby={labelledBy}
         tabIndex={-1}
-        className={`relative lm-scroll-contain outline-none ${panelClassName}`}
+        className={`relative lm-scroll-contain lm-overlay-panel outline-none ${panelClassName}`}
       >
         {layer === 'sheet' && (
           <div

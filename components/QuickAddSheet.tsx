@@ -123,10 +123,10 @@ export function QuickAddSheet({
       <button
         type="button"
         onClick={onWriteOnly}
-        className="mt-3 w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-white/55 border border-lm-line/50 hover:bg-white hover:border-lm-accent/35 active:scale-[0.99] transition-all"
+        className="lm-glass-chip mt-3 w-full flex items-center justify-between px-4 py-3 rounded-2xl"
       >
         <div className="flex items-center gap-2.5">
-          <span className="w-7 h-7 rounded-full bg-lm-line/35 flex items-center justify-center text-xs text-lm-ink/70">
+          <span className="w-7 h-7 rounded-full bg-lm-accent/10 flex items-center justify-center text-xs text-lm-accent-deep">
             ✎
           </span>
           <div className="text-left">
@@ -134,22 +134,22 @@ export function QuickAddSheet({
             <div className="text-[10px] text-lm-body/45 mt-0.5">暂不放图，稍后可补充</div>
           </div>
         </div>
-        <span className="text-lm-body/35 text-sm">→</span>
+        <span className="text-lm-body/40 text-sm">→</span>
       </button>
 
       {/* Low-frequency shortcuts */}
-      <div className="mt-4 pt-3.5 border-t border-lm-line/40 flex items-center justify-center gap-2.5">
+      <div className="mt-4 pt-3.5 border-t border-lm-line/50 flex items-center justify-center gap-2.5">
         <Link
           href="/wishes"
           onClick={onClose}
-          className="px-3.5 py-1.5 rounded-full bg-white/60 border border-lm-line/50 text-[11px] text-lm-body/70 hover:text-lm-accent-deep hover:border-lm-accent/35 transition-colors"
+          className="lm-glass-chip px-4 py-1.5 rounded-full text-[11px] font-medium text-lm-body/75 hover:text-lm-accent-deep"
         >
           许个愿
         </Link>
         <Link
           href="/capsule"
           onClick={onClose}
-          className="px-3.5 py-1.5 rounded-full bg-white/60 border border-lm-line/50 text-[11px] text-lm-body/70 hover:text-lm-accent-deep hover:border-lm-accent/35 transition-colors"
+          className="lm-glass-chip px-4 py-1.5 rounded-full text-[11px] font-medium text-lm-body/75 hover:text-lm-accent-deep"
         >
           写时间胶囊
         </Link>

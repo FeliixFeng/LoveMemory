@@ -27,6 +27,9 @@ html { color-scheme: light; scrollbar-gutter: stable; }
   /* 字体栈 */
   --lm-font-serif: "Songti SC", "STSong", serif;
   --lm-font-display: var(--font-playfair, "Playfair Display"), "Times New Roman", serif;
+
+  /* 统一动效曲线（丝滑 deceleration，用于全站弹窗/导航/微交互） */
+  --lm-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* 把 token 暴露成 Tailwind 工具类：bg-lm-accent / text-lm-body/50 / font-serif-cn */
@@ -62,73 +65,105 @@ body {
 }
 
 .lm-card {
-  background: var(--lm-card);
-  border: 1px solid rgba(173,124,87,0.12);
-  backdrop-filter: blur(8px);
-  box-shadow: 0 2px 16px rgba(44,36,32,0.04), 0 0 0 1px rgba(173,124,87,0.05);
-  transition: all 0.3s ease;
+  background: linear-gradient(160deg, rgba(255,255,255,0.86) 0%, rgba(255,251,246,0.72) 100%);
+  border: 1px solid rgba(173,124,87,0.13);
+  backdrop-filter: blur(12px) saturate(1.25);
+  -webkit-backdrop-filter: blur(12px) saturate(1.25);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.92),
+    0 4px 20px -10px rgba(120,78,48,0.14),
+    0 1px 3px rgba(44,36,32,0.04);
+  transition: transform 0.28s var(--lm-ease), box-shadow 0.28s var(--lm-ease), border-color 0.28s var(--lm-ease);
 }
 
 .lm-card:hover {
-  box-shadow: 0 4px 24px rgba(44,36,32,0.08);
-  transform: translateY(-1px);
+  border-color: rgba(173,124,87,0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.96),
+    0 10px 28px -12px rgba(120,78,48,0.20),
+    0 2px 6px rgba(44,36,32,0.05);
+  transform: translateY(-1.5px);
 }
 
 /* 轻玻璃面板：卡片/浮层用。靠「亮边 + 内高光 + 顶部渐变」立住材质，
    不完全依赖背景内容，所以放在纯色底上也不会糊成一片。 */
 .lm-glass-panel {
   background:
-    linear-gradient(152deg, rgba(255,255,255,0.78) 0%, rgba(255,255,255,0.50) 48%, rgba(255,250,245,0.58) 100%);
-  backdrop-filter: blur(18px) saturate(1.35);
-  -webkit-backdrop-filter: blur(18px) saturate(1.35);
-  border: 1px solid rgba(255,255,255,0.85);
+    linear-gradient(155deg, rgba(255,255,255,0.88) 0%, rgba(255,252,248,0.68) 52%, rgba(252,244,236,0.72) 100%);
+  backdrop-filter: blur(20px) saturate(1.35);
+  -webkit-backdrop-filter: blur(20px) saturate(1.35);
+  border: 1px solid rgba(255,255,255,0.88);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,0.95),
-    inset 0 -1px 0 rgba(173,124,87,0.05),
-    0 12px 32px -16px rgba(120,78,48,0.22),
-    0 1px 3px rgba(120,78,48,0.04);
+    inset 0 1px 0 rgba(255,255,255,0.98),
+    inset 0 -1px 0 rgba(173,124,87,0.06),
+    0 14px 36px -18px rgba(120,78,48,0.22),
+    0 0 0 1px rgba(173,124,87,0.09);
+  transition: box-shadow 0.28s var(--lm-ease), border-color 0.28s var(--lm-ease);
 }
 
-/* 顶栏 / 底栏玻璃：足够实底确保背后文字不透字乱花，同时保留暖白磨砂层次 */
+/* 顶栏 / 底栏玻璃：高不透明度暖白磨砂实底，彻底杜绝背后文字透花 */
 .lm-glass-bar-top {
-  background: linear-gradient(180deg, rgba(252,249,245,0.94), rgba(251,248,244,0.88));
-  backdrop-filter: blur(22px) saturate(1.4);
-  -webkit-backdrop-filter: blur(22px) saturate(1.4);
-  border-bottom: 1px solid rgba(173,124,87,0.12);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.92), 0 6px 20px -16px rgba(120,78,48,0.22);
+  background: linear-gradient(180deg, rgba(252,249,245,0.96), rgba(251,248,244,0.91));
+  backdrop-filter: blur(24px) saturate(1.35);
+  -webkit-backdrop-filter: blur(24px) saturate(1.35);
+  border-bottom: 1px solid rgba(173,124,87,0.13);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 8px 24px -18px rgba(120,78,48,0.26);
 }
 
 .lm-glass-bar-bottom {
-  background: linear-gradient(0deg, rgba(252,249,245,0.96), rgba(251,248,244,0.92));
-  backdrop-filter: blur(24px) saturate(1.4);
-  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  background: linear-gradient(0deg, rgba(252,249,245,0.985), rgba(251,248,244,0.955));
+  backdrop-filter: blur(26px) saturate(1.35);
+  -webkit-backdrop-filter: blur(26px) saturate(1.35);
   border-top: 1px solid rgba(173,124,87,0.13);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 -8px 24px -14px rgba(120,78,48,0.20);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.96), 0 -10px 28px -16px rgba(120,78,48,0.22);
+}
+
+/* 顶栏小圆形玻璃图标按钮（··· / 锁） */
+.lm-glass-icon-btn {
+  background: linear-gradient(155deg, rgba(255,255,255,0.95) 0%, rgba(252,246,240,0.82) 100%);
+  border: 1px solid rgba(173,124,87,0.18);
+  color: rgba(61,40,28,0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.98),
+    0 2px 8px -4px rgba(120,78,48,0.20);
+  transition: transform 0.2s var(--lm-ease), background-color 0.2s var(--lm-ease), border-color 0.2s var(--lm-ease), color 0.2s var(--lm-ease), box-shadow 0.2s var(--lm-ease);
+}
+.lm-glass-icon-btn:hover {
+  background: #fff;
+  border-color: rgba(173,124,87,0.32);
+  color: var(--lm-ink);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 4px 12px -4px rgba(120,78,48,0.24);
+}
+.lm-glass-icon-btn:active {
+  transform: scale(0.93);
 }
 
 /* 主操作暖金渐变胶囊 / 圆形按钮（手机底栏居中 + 与桌面端顶栏 + 记录共用） */
 .lm-fab-warm {
   background:
-    radial-gradient(circle at 28% 22%, rgba(255,232,208,0.38) 0%, rgba(255,232,208,0) 58%),
-    linear-gradient(140deg, #D49C71 0%, var(--lm-accent) 46%, #9E6D49 100%);
+    radial-gradient(circle at 28% 22%, rgba(255,232,208,0.42) 0%, rgba(255,232,208,0) 58%),
+    linear-gradient(140deg, #D6A075 0%, var(--lm-accent) 46%, #9C6B47 100%);
   color: #fff;
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,0.45),
-    inset 0 -1px 0 rgba(88,52,28,0.18),
-    0 6px 18px -4px rgba(158,109,73,0.44),
-    0 2px 5px -1px rgba(120,78,48,0.22);
-  transition: transform 0.2s cubic-bezier(.2,.8,.2,1), box-shadow 0.2s ease, filter 0.2s ease;
+    inset 0 1px 0 rgba(255,255,255,0.48),
+    inset 0 -1.5px 0 rgba(88,52,28,0.18),
+    0 8px 20px -5px rgba(158,109,73,0.46),
+    0 2px 6px -1px rgba(120,78,48,0.20);
+  transition: transform 0.22s var(--lm-ease), box-shadow 0.22s var(--lm-ease), filter 0.22s var(--lm-ease);
 }
 .lm-fab-warm:hover {
   filter: brightness(1.03);
+  transform: translateY(-0.5px);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,0.52),
-    inset 0 -1px 0 rgba(88,52,28,0.18),
-    0 8px 22px -4px rgba(158,109,73,0.50),
+    inset 0 1px 0 rgba(255,255,255,0.54),
+    inset 0 -1.5px 0 rgba(88,52,28,0.18),
+    0 10px 24px -5px rgba(158,109,73,0.52),
     0 3px 8px -1px rgba(120,78,48,0.24);
 }
 .lm-fab-warm:active {
-  transform: scale(0.95);
+  transform: scale(0.93);
 }
 
 /* 选中态玻璃胶囊：导航栏 / 底栏共用。
@@ -137,46 +172,46 @@ body {
 .lm-glass-pill {
   position: relative;
   overflow: hidden;
-  /* 三层：左上镜面光 + 斜向高光 + 由白转暖的厚度渐变。
-     全部画在背景层，不压文字（伪元素会盖住 emoji）。
-     白度压到 0.6 上下，让背后内容透出来；靠 blur 保住文字对比。 */
   background:
-    radial-gradient(62% 58% at 26% 8%, rgba(255,255,255,0.82) 0%, rgba(255,255,255,0) 72%),
+    radial-gradient(66% 60% at 26% 10%, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0) 72%),
     linear-gradient(112deg,
       rgba(255,255,255,0) 24%,
-      rgba(255,255,255,0.32) 41%,
+      rgba(255,255,255,0.38) 42%,
       rgba(255,255,255,0) 58%),
     linear-gradient(180deg,
-      rgba(255,255,255,0.52) 0%,
-      rgba(255,253,250,0.38) 42%,
-      rgba(255,249,243,0.32) 76%,
-      rgba(252,238,227,0.36) 100%);
-  backdrop-filter: blur(24px) saturate(1.8);
-  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+      rgba(255,255,255,0.78) 0%,
+      rgba(255,252,248,0.62) 48%,
+      rgba(251,240,229,0.62) 100%);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,0.92),
-    inset 0 -1px 0 rgba(255,255,255,0.42),
-    inset 0 -5px 7px -6px rgba(173,124,87,0.14),
-    0 0 0 1px rgba(204,146,102,0.22),
-    0 1px 2px rgba(120,78,48,0.06),
-    0 4px 10px -6px rgba(120,78,48,0.18);
+    inset 0 1px 0 rgba(255,255,255,0.98),
+    inset 0 -1px 0 rgba(173,124,87,0.12),
+    0 0 0 1px rgba(204,146,102,0.26),
+    0 2px 6px -2px rgba(120,78,48,0.12),
+    0 6px 14px -8px rgba(120,78,48,0.20);
+  transition: transform 0.24s var(--lm-ease), box-shadow 0.24s var(--lm-ease);
 }
 
 /* 小玻璃片：卡片里的轻按钮（翻开回忆 / 相册入口） */
 .lm-glass-chip {
-  background: linear-gradient(150deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.52) 100%);
-  border: 1px solid rgba(255,255,255,0.95);
+  background: linear-gradient(155deg, rgba(255,255,255,0.95) 0%, rgba(253,248,242,0.78) 100%);
+  border: 1px solid rgba(173,124,87,0.15);
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,1),
-    0 1px 3px rgba(120,78,48,0.10);
-  transition: background-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+    0 2px 6px -2px rgba(120,78,48,0.12);
+  transition: transform 0.22s var(--lm-ease), background-color 0.22s var(--lm-ease), box-shadow 0.22s var(--lm-ease), border-color 0.22s var(--lm-ease), color 0.22s var(--lm-ease);
 }
 .lm-glass-chip:hover {
-  background: linear-gradient(150deg, rgba(255,255,255,1) 0%, rgba(255,248,241,0.82) 100%);
+  background: linear-gradient(155deg, #fff 0%, rgba(255,248,241,0.92) 100%);
+  border-color: rgba(173,124,87,0.28);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,1),
-    0 2px 8px -2px rgba(173,124,87,0.28),
-    0 0 12px -2px rgba(204,146,102,0.24);
+    inset 0 1px 0 #fff,
+    0 4px 12px -4px rgba(173,124,87,0.28),
+    0 0 12px -4px rgba(204,146,102,0.22);
+}
+.lm-glass-chip:active {
+  transform: scale(0.96);
 }
 
 /* 卡片左栏：一层极淡的暖纸色。左侧文字、右侧照片，用这点色差把两者分开 */
@@ -200,13 +235,40 @@ body {
 }
 
 @keyframes slideUp {
-  from { opacity: 0; transform: translateY(16px); }
+  from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+
+@keyframes sheetUp {
+  from { opacity: 0; transform: translateY(32px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes modalPop {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.lm-overlay-panel {
+  animation: sheetUp 0.28s var(--lm-ease);
+}
+@media (min-width: 640px) {
+  .lm-overlay-panel {
+    animation: modalPop 0.24s var(--lm-ease);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @keyframes heartbeat {
