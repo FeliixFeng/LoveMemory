@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useState, useRef, useCallback, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, useRef, useCallback, type ReactNode } from 'react';
 import { NavBar } from './NavBar';
 import { BottomTabBar } from './BottomTabBar';
 import { PinModal } from './modals/PinModal';
@@ -13,6 +13,7 @@ import { QuickAddSheet } from './QuickAddSheet';
 import { InAppCameraModal } from './InAppCameraModal';
 import { EventModal } from './EventModal';
 import { Toast } from './Toast';
+import { formatSiteTitle } from '../lib/site-title';
 
 type AuthCtx = {
   token: string;
@@ -135,6 +136,10 @@ function LayoutInner({
   openQuickAdd: () => void;
 }) {
   const { data, setData, mutate, toast, setToast, saveSettings } = useAppData();
+
+  useEffect(() => {
+    document.title = formatSiteTitle(data.coupleNames);
+  }, [data.coupleNames]);
   const photos = usePhotoUpload(data, setData, saveSettings, setToast, onAuthRequired);
   const events = useEventCRUD(data, setData, mutate, setToast, onAuthRequired);
   const [initialFiles, setInitialFiles] = useState<File[]>([]);

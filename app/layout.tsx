@@ -16,7 +16,7 @@ const playfairDisplay = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'LoveMemory | 珍藏回忆',
+  title: '珍藏回忆',
   description: '用爱记录时光',
   manifest: '/manifest.json',
   icons: {
