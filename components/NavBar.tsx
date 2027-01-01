@@ -52,7 +52,7 @@ export function NavBar({ isAuthenticated, onSettings, onPin, onAdd, coupleNames 
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`relative px-3.5 py-1.5 text-xs rounded-full transition-all duration-300 flex items-center gap-1.5 active:scale-[0.96] ${active
+                  className={`relative px-3.5 py-1.5 text-xs rounded-full transition-[color,background-color,box-shadow,transform] duration-200 flex items-center gap-1.5 active:scale-[0.96] ${active
                     ? 'lm-glass-pill text-lm-accent-deep font-semibold'
                     : 'text-lm-ink-strong/55 hover:text-lm-ink-strong/85 hover:bg-white/65'}`}
                 >
@@ -72,7 +72,7 @@ export function NavBar({ isAuthenticated, onSettings, onPin, onAdd, coupleNames 
           <Link href="/">
             <span className="text-lg font-bold text-gradient font-serif-cn">珍藏回忆</span>
           </Link>
-          <span className="text-[8px] text-lm-accent tracking-[0.3em] uppercase font-display">{namesLabel || 'OUR STORY'}</span>
+          <span className="text-[10px] text-lm-accent tracking-[0.2em] uppercase font-display leading-none mt-0.5">{namesLabel || 'OUR STORY'}</span>
         </div>
 
         {/* Desktop: spacer */}
@@ -94,7 +94,7 @@ export function NavBar({ isAuthenticated, onSettings, onPin, onAdd, coupleNames 
           )}
           <span className="hidden md:block w-px h-4 bg-lm-line/90 mx-1" aria-hidden />
           <div className="hidden md:flex flex-col items-end mr-1">
-            <span className="text-[8.5px] font-semibold tracking-[0.22em] text-lm-accent uppercase font-display leading-none mb-0.5">TODAY</span>
+            <span className="text-[10px] font-medium tracking-[0.16em] text-lm-accent uppercase font-display leading-none mb-0.5">TODAY</span>
             <span suppressHydrationWarning className="text-[11.5px] font-semibold text-lm-ink tabular-nums leading-none">{new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
           </div>
           <Link
@@ -113,7 +113,9 @@ export function NavBar({ isAuthenticated, onSettings, onPin, onAdd, coupleNames 
             {isAuthenticated ? <UnlockIcon className="w-[15px] h-[15px]" /> : <LockIcon className="w-[15px] h-[15px]" />}
           </button>
           {onSettings && (
-            <button onClick={onSettings} className="w-8 h-8 rounded-full bg-white/75 border border-white/90 flex items-center justify-center text-sm hover:bg-white transition-all">⚙</button>
+            <button type="button" onClick={onSettings} aria-label="打开设置" className="lm-glass-icon-btn w-8 h-8 rounded-full flex items-center justify-center">
+              <MoreIcon className="w-4 h-4" />
+            </button>
           )}
         </div>
       </div>

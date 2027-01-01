@@ -160,11 +160,8 @@ export function EventModal({
 
       {/* Minimal Header */}
       <div className="flex items-center justify-between px-5 pt-3 pb-2 shrink-0">
-        <span className="flex items-center gap-2">
-          <span aria-hidden className="w-4 h-px bg-lm-accent/55" />
-          <span className="text-[9.5px] tracking-[0.28em] uppercase text-lm-accent font-display">
-            {editEvent ? 'EDIT MEMORY' : 'NEW MEMORY'}
-          </span>
+        <span className="text-[12px] font-medium text-lm-body/55 tracking-[0.04em]">
+          {editEvent ? '编辑回忆' : '新回忆'}
         </span>
         <div className="flex items-center gap-1.5">
           {editEvent && (
@@ -228,7 +225,7 @@ export function EventModal({
             placeholder="这一刻叫什么名字…"
             value={draft.title}
             onChange={e => setDraft(d => ({ ...d, title: e.target.value }))}
-            className="flex-1 min-w-0 bg-transparent text-[21px] sm:text-[22px] font-bold font-serif-cn leading-snug text-lm-ink outline-none placeholder:text-lm-body/28 placeholder:font-normal py-0.5"
+            className="flex-1 min-w-0 bg-transparent text-[21px] sm:text-[22px] font-bold font-serif-cn leading-snug text-lm-ink outline-none focus-visible:ring-2 focus-visible:ring-lm-accent/30 rounded-lg placeholder:text-lm-body/28 placeholder:font-normal py-0.5 px-1 -mx-1"
           />
         </div>
 
@@ -248,7 +245,7 @@ export function EventModal({
                     }}
                     title={ic.label}
                     aria-pressed={on}
-                    className={`aspect-square rounded-[10px] flex items-center justify-center text-[15px] border transition-all ${
+                    className={`aspect-square rounded-[10px] flex items-center justify-center text-[15px] border transition-[background-color,border-color,box-shadow] ${
                       on
                         ? 'bg-gradient-to-br from-lm-accent/30 to-lm-accent-deep/15 border-lm-accent/60 shadow-[0_2px_8px_rgba(204,146,102,0.25)]'
                         : 'bg-white/70 border-transparent hover:border-lm-line hover:bg-white'
@@ -298,7 +295,7 @@ export function EventModal({
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={item.previewUrl} alt="" className="w-full h-full object-cover" />
                     {idx === 0 && (
-                      <span className="absolute left-1 bottom-1 px-1.5 py-0.5 rounded-full bg-black/50 backdrop-blur-sm text-white text-[9px] leading-none">
+                      <span className="absolute left-1 bottom-1 px-1.5 py-0.5 rounded-full bg-black/50 backdrop-blur-sm text-white text-[10px] leading-none">
                         封面
                       </span>
                     )}
@@ -324,7 +321,7 @@ export function EventModal({
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                       <path strokeLinecap="round" d="M12 5v14m7-7H5" />
                     </svg>
-                    <span className="text-[9.5px]">选图</span>
+                    <span className="text-[10px]">选图</span>
                   </button>
                 )}
                 {!saving && (
@@ -335,7 +332,7 @@ export function EventModal({
                     className="w-[72px] h-[72px] shrink-0 rounded-xl border border-dashed border-lm-accent/35 bg-white/60 text-lm-accent/80 hover:bg-white hover:border-lm-accent/60 flex flex-col items-center justify-center gap-0.5 transition-colors"
                   >
                     <CameraIcon className="w-4 h-4" />
-                    <span className="text-[9.5px]">拍照</span>
+                    <span className="text-[10px]">拍照</span>
                   </button>
                 )}
               </div>
@@ -375,7 +372,7 @@ export function EventModal({
           value={draft.desc}
           onChange={e => setDraft(d => ({ ...d, desc: e.target.value }))}
           rows={3}
-          className="w-full px-3.5 py-2.5 rounded-2xl bg-white/65 border border-lm-line/50 resize-none outline-none text-[13.5px] leading-[1.8] text-lm-ink placeholder:text-lm-body/32 focus:bg-white focus:border-lm-accent/40 transition-all"
+          className="w-full px-3.5 py-2.5 rounded-2xl bg-white/75 border border-lm-line/55 resize-none outline-none focus-visible:ring-2 focus-visible:ring-lm-accent/30 text-[13.5px] leading-[1.8] text-lm-ink placeholder:text-lm-body/32 focus:bg-white focus:border-lm-accent/45 transition-[background-color,border-color,box-shadow]"
         />
 
         {/* Compact single-row metadata chips: Date / Place / Mood */}
@@ -383,7 +380,7 @@ export function EventModal({
           <button
             type="button"
             onClick={() => toggleChip('date')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11.5px] tabular-nums transition-all border ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11.5px] tabular-nums transition-[background-color,border-color,color] border ${
               expanded === 'date'
                 ? 'bg-lm-accent/15 border-lm-accent/50 text-lm-accent-deep font-medium'
                 : 'bg-white/75 border-lm-line/65 text-lm-ink/80 hover:border-lm-accent/40'
@@ -396,7 +393,7 @@ export function EventModal({
           <button
             type="button"
             onClick={() => toggleChip('place')}
-            className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11.5px] max-w-[160px] transition-all border ${
+            className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11.5px] max-w-[160px] transition-[background-color,border-color,color] border ${
               expanded === 'place' || placeLabel
                 ? 'bg-lm-accent/12 border-lm-accent/40 text-lm-accent-deep font-medium'
                 : 'bg-white/75 border-lm-line/65 text-lm-body/65 hover:border-lm-accent/40 hover:text-lm-ink'
@@ -409,7 +406,7 @@ export function EventModal({
           <button
             type="button"
             onClick={() => toggleChip('mood')}
-            className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11.5px] transition-all border ${
+            className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11.5px] transition-[background-color,border-color,color] border ${
               expanded === 'mood' || currentMood
                 ? 'bg-lm-accent/12 border-lm-accent/40 text-lm-accent-deep font-medium'
                 : 'bg-white/75 border-lm-line/65 text-lm-body/65 hover:border-lm-accent/40 hover:text-lm-ink'
@@ -500,7 +497,7 @@ export function EventModal({
                   setDraft(d => ({ ...d, location: nextLoc, city: guessed }));
                 }
               }}
-              className="w-full bg-lm-bg/70 border border-lm-line/60 rounded-xl px-3 py-2 text-[12.5px] text-lm-ink outline-none placeholder:text-lm-body/35 focus:border-lm-accent"
+              className="w-full bg-lm-bg/70 border border-lm-line/60 rounded-xl px-3 py-2 text-[12.5px] text-lm-ink outline-none focus-visible:ring-2 focus-visible:ring-lm-accent/30 placeholder:text-lm-body/35 focus:border-lm-accent"
             />
 
             <div className="flex items-center justify-between gap-2 text-[10.5px]">
@@ -567,7 +564,7 @@ export function EventModal({
                   value={cityQuery}
                   onChange={e => setCityQuery(e.target.value)}
                   placeholder="搜城市或省份…"
-                  className="w-full bg-white border border-lm-line/60 rounded-xl px-2.5 py-1.5 text-xs outline-none focus:border-lm-accent"
+                  className="w-full bg-white border border-lm-line/60 rounded-xl px-2.5 py-1.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-lm-accent/30 focus:border-lm-accent"
                 />
                 <div className="max-h-32 overflow-y-auto grid grid-cols-3 sm:grid-cols-4 gap-1.5 pr-1">
                   {filteredCities.map(item => {
@@ -577,14 +574,14 @@ export function EventModal({
                         key={item.city}
                         type="button"
                         onClick={() => selectCity(item.city)}
-                        className={`px-2 py-1.5 rounded-lg text-left transition-all border ${
+                        className={`px-2 py-1.5 rounded-lg text-left transition-[background-color,border-color,color] border ${
                           active
                             ? 'bg-lm-accent/15 border-lm-accent/50 text-lm-accent-deep font-medium'
                             : 'bg-white border-transparent hover:border-lm-line text-lm-ink'
                         }`}
                       >
                         <div className="text-[11px] truncate">{item.city}</div>
-                        <div className="text-[9px] text-lm-body/40 truncate">{item.province}</div>
+                        <div className="text-[10px] text-lm-body/45 truncate">{item.province}</div>
                       </button>
                     );
                   })}
@@ -607,7 +604,7 @@ export function EventModal({
                     setExpanded(null);
                   }}
                   aria-pressed={on}
-                  className={`inline-flex items-center gap-1 pl-1.5 pr-2.5 h-7 rounded-full text-[11px] whitespace-nowrap transition-all ${
+                  className={`inline-flex items-center gap-1 pl-1.5 pr-2.5 h-7 rounded-full text-[11px] whitespace-nowrap transition-[background-color,border-color,color] ${
                     on
                       ? 'lm-fab-warm font-medium'
                       : 'bg-lm-bg/80 text-lm-body/70 border border-lm-line/50 hover:bg-white hover:text-lm-ink'

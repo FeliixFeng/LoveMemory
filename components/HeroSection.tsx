@@ -18,24 +18,35 @@ export function HeroSection({
   children?: React.ReactNode;
 }) {
   const [heroIdx, setHeroIdx] = useState(0);
+  const [prevIdx, setPrevIdx] = useState<number | null>(null);
   const [loadedMap, setLoadedMap] = useState<Record<number, boolean>>({});
   const [quoteIdx, setQuoteIdx] = useState(0);
   const [countdownIdx, setCountdownIdx] = useState(0);
 
   const nextIdx = heroImages.length > 1 ? (heroIdx + 1) % heroImages.length : heroIdx;
 
-  // Seamless crossfade: only advance heroIdx once nextIdx has finished loading & decoding,
-  // while keeping at most 2 slides mounted in DOM to keep mobile RAM low.
+  // Seamless crossfade with zero grey flash:
+  // keep prevIdx solidly at opacity:1 underneath while heroIdx fades in on top,
+  // and only advance once nextIdx has finished loading.
   useEffect(() => {
     if (heroImages.length <= 1) return;
     const t = setInterval(() => {
       setHeroIdx(curr => {
         const candidate = (curr + 1) % heroImages.length;
-        return loadedMap[candidate] ? candidate : curr;
+        if (!loadedMap[candidate]) return curr;
+        setPrevIdx(curr);
+        return candidate;
       });
     }, 6000);
     return () => clearInterval(t);
   }, [heroImages.length, loadedMap]);
+
+  // Unmount prevIdx only after the 1.5s crossfade completes
+  useEffect(() => {
+    if (prevIdx === null) return;
+    const timer = setTimeout(() => setPrevIdx(null), 1600);
+    return () => clearTimeout(timer);
+  }, [prevIdx]);
 
   function markLoaded(idx: number) {
     setLoadedMap(prev => (prev[idx] ? prev : { ...prev, [idx]: true }));
@@ -67,15 +78,17 @@ export function HeroSection({
   }, [countdowns]);
 
   return (
-    <section className="relative rounded-3xl overflow-hidden shadow-lg h-[clamp(360px,50svh,420px)] md:h-[clamp(350px,46svh,430px)] lg:h-[clamp(430px,52svh,500px)]" style={{ animation: 'slideUp 0.6s ease-out' }}>
-      {/* Image layer - only mount active + next slide (eagerly decoded, zero blank flash) */}
+    <section className="relative rounded-3xl overflow-hidden shadow-lg bg-[#2C2420] h-[clamp(360px,50svh,420px)] md:h-[clamp(350px,46svh,430px)] lg:h-[clamp(430px,52svh,500px)]" style={{ animation: 'fadeIn 0.45s cubic-bezier(0.22,1,0.36,1)' }}>
+      {/* Image layer - prevIdx holds solidly underneath, heroIdx fades in on top, nextIdx preloads hidden */}
       {heroImages.map((img, i) => {
-        if (i !== heroIdx && i !== nextIdx) return null;
         const isCurrent = heroIdx === i;
+        const isPrev = prevIdx === i && prevIdx !== heroIdx;
+        const isNext = nextIdx === i && nextIdx !== heroIdx;
+        if (!isCurrent && !isPrev && !isNext) return null;
         const style = {
-          opacity: isCurrent ? 1 : 0,
-          zIndex: isCurrent ? 1 : 0,
-          transition: 'opacity 1.5s ease-in-out'
+          opacity: isCurrent || isPrev ? 1 : 0,
+          zIndex: isCurrent ? 1 : isPrev ? 0 : -1,
+          transition: isCurrent ? 'opacity 1.5s ease-in-out' : 'none'
         };
         if (typeof img === 'string') {
           return (
@@ -137,21 +150,21 @@ export function HeroSection({
           >
             {countdowns.length > 0 ? (
               <>
-                <div className="text-[9.5px] md:text-[10px] tracking-[0.04em] text-white/82 mb-0.5 truncate max-w-[84px]">
+                <div className="text-[10px] tracking-[0.04em] text-white/84 mb-0.5 truncate max-w-[84px]">
                   {countdowns[countdownIdx]?.label || '倒计时'}
                 </div>
                 <div className="text-[19px] md:text-[21px] font-semibold text-white leading-none tabular-nums" style={{ fontFamily: 'var(--lm-font-display)', textShadow: '0 2px 10px rgba(0,0,0,0.45)' }}>
                   {countdownDays[countdownIdx] === Infinity ? '--' : countdownDays[countdownIdx]}
                 </div>
-                <div className="text-[8.5px] tracking-[0.14em] text-white/65 mt-0.5">天后</div>
+                <div className="text-[10px] tracking-[0.08em] text-white/70 mt-0.5">天后</div>
               </>
             ) : (
               <>
-                <div className="text-[9.5px] md:text-[10px] tracking-[0.04em] text-white/82 mb-0.5">纪念日</div>
+                <div className="text-[10px] tracking-[0.04em] text-white/84 mb-0.5">纪念日</div>
                 <div className="text-[19px] md:text-[21px] font-semibold text-white leading-none tabular-nums" style={{ fontFamily: 'var(--lm-font-display)', textShadow: '0 2px 10px rgba(0,0,0,0.45)' }}>
                   {nextDays}
                 </div>
-                <div className="text-[8.5px] tracking-[0.14em] text-white/65 mt-0.5">天后</div>
+                <div className="text-[10px] tracking-[0.08em] text-white/70 mt-0.5">天后</div>
               </>
             )}
           </div>

@@ -3,7 +3,7 @@
 import { useRef } from 'react';
 import Link from 'next/link';
 import { Overlay } from './ui/Overlay';
-import { AlbumIcon, CameraIcon } from './NavIcons';
+import { AlbumIcon, CameraIcon, EditIcon } from './NavIcons';
 
 export function QuickAddSheet({
   isAuthenticated,
@@ -54,23 +54,15 @@ export function QuickAddSheet({
       <div className="w-10 h-1 bg-lm-line rounded-full mx-auto mb-4 sm:hidden" />
 
       {/* Header */}
-      <div className="flex items-start justify-between mb-4">
-        <div>
-          <span className="flex items-center gap-2">
-            <span aria-hidden className="w-4 h-px bg-lm-accent/60" />
-            <span className="text-[9px] tracking-[0.3em] uppercase text-lm-accent font-display">
-              RECORD
-            </span>
-          </span>
-          <h3 className="mt-1 text-[17px] font-bold text-lm-ink font-serif-cn">
-            记下此刻
-          </h3>
-        </div>
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="text-[18px] font-bold text-lm-ink font-serif-cn">
+          记下此刻
+        </h3>
         <button
           type="button"
           onClick={onClose}
           aria-label="关闭"
-          className="w-8 h-8 -mr-1.5 rounded-full flex items-center justify-center text-lm-body/50 hover:text-lm-ink hover:bg-white/70 transition-colors"
+          className="w-8 h-8 -mr-1.5 rounded-full flex items-center justify-center text-lm-body/55 hover:text-lm-ink hover:bg-white/75 transition-[color,background-color]"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
             <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />
@@ -93,7 +85,7 @@ export function QuickAddSheet({
         <button
           type="button"
           onClick={triggerCamera}
-          className="group flex flex-col items-start gap-2.5 p-4 rounded-2xl bg-white/85 border border-lm-accent/25 hover:border-lm-accent/55 hover:bg-white shadow-[0_2px_12px_-6px_rgba(173,124,87,0.22)] active:scale-[0.98] transition-all text-left"
+          className="group flex flex-col items-start gap-2.5 p-4 rounded-2xl bg-white/90 border border-lm-accent/25 hover:border-lm-accent/50 hover:bg-white shadow-[0_2px_10px_-6px_rgba(173,124,87,0.20)] active:scale-[0.97] transition-[transform,border-color,background-color] text-left"
         >
           <span className="lm-fab-warm w-10 h-10 rounded-full flex items-center justify-center group-hover:scale-105 transition-transform">
             <CameraIcon className="w-[19px] h-[19px]" />
@@ -107,7 +99,7 @@ export function QuickAddSheet({
         <button
           type="button"
           onClick={triggerAlbum}
-          className="group flex flex-col items-start gap-2.5 p-4 rounded-2xl bg-white/85 border border-lm-line/70 hover:border-lm-accent/45 hover:bg-white shadow-[0_2px_12px_-6px_rgba(120,78,48,0.14)] active:scale-[0.98] transition-all text-left"
+          className="group flex flex-col items-start gap-2.5 p-4 rounded-2xl bg-white/90 border border-lm-line/70 hover:border-lm-accent/45 hover:bg-white shadow-[0_2px_10px_-6px_rgba(120,78,48,0.14)] active:scale-[0.97] transition-[transform,border-color,background-color] text-left"
         >
           <span className="w-10 h-10 rounded-full bg-lm-accent/12 border border-lm-accent/20 flex items-center justify-center text-lm-accent-deep group-hover:scale-105 transition-transform">
             <AlbumIcon className="w-[19px] h-[19px]" />
@@ -126,15 +118,15 @@ export function QuickAddSheet({
         className="lm-glass-chip mt-3 w-full flex items-center justify-between px-4 py-3 rounded-2xl"
       >
         <div className="flex items-center gap-2.5">
-          <span className="w-7 h-7 rounded-full bg-lm-accent/10 flex items-center justify-center text-xs text-lm-accent-deep">
-            ✎
+          <span className="w-7 h-7 rounded-full bg-lm-accent/10 flex items-center justify-center text-lm-accent-deep">
+            <EditIcon className="w-3.5 h-3.5" />
           </span>
           <div className="text-left">
             <div className="text-[13px] font-semibold text-lm-ink leading-tight">先写文字回忆</div>
-            <div className="text-[10px] text-lm-body/45 mt-0.5">暂不放图，稍后可补充</div>
+            <div className="text-[10px] text-lm-body/50 mt-0.5">暂不放图，稍后可补充</div>
           </div>
         </div>
-        <span className="text-lm-body/40 text-sm">→</span>
+        <span aria-hidden className="text-lm-body/40 text-sm">→</span>
       </button>
 
       {/* Low-frequency shortcuts */}

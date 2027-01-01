@@ -100,3 +100,12 @@ export function UnlockIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+export function EditIcon({ className }: IconProps) {
+  return (
+    <svg {...base(className)}>
+      <path d="M12.5 5.5 18.5 11.5" />
+      <path d="M4 20h4l11.2-11.2a1.7 1.7 0 0 0 0-2.4l-1.6-1.6a1.7 1.7 0 0 0-2.4 0L4 16v4z" />
+    </svg>
+  );
+}

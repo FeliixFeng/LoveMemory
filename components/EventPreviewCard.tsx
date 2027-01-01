@@ -6,7 +6,7 @@ import { getEmoji, fmtRange, formatCurrency, calcTotalExpenses, getMoodEmoji } f
 import { getPhotoOriginalUrl, getPhotoThumbUrl } from '../lib/image';
 import { SafeImage } from './SafeImage';
 import { EventBadge } from './EventBadge';
-import { CameraIcon, PinIcon } from './NavIcons';
+import { CameraIcon, EditIcon, PinIcon } from './NavIcons';
 
 /* 首页只放「封面级」的少量照片，其余交给相册。
    移动端 3 张（第 3 张盖 +N 角标），桌面端 7 张 + 1 格入口。 */
@@ -168,20 +168,24 @@ export const EventPreviewCard = memo(function EventPreviewCard({
               {/* 桌面端：短横线 + MEMORY */}
               <div className="hidden md:flex items-center gap-2">
                 <span aria-hidden className="h-px w-4 bg-lm-accent/45" />
-                <span className="text-[9.5px] leading-none tracking-[0.24em] uppercase text-lm-accent-deep/65 font-display">Memory</span>
+                <span className="text-[10px] leading-none tracking-[0.22em] uppercase text-lm-accent-deep/65 font-display">Memory</span>
               </div>
               <div className="ml-auto flex items-center gap-1 shrink-0 -mt-1 -mr-1">
                 <button
+                  type="button"
                   onClick={onEdit}
                   title="编辑"
-                  className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] text-lm-ink-strong/55 hover:text-lm-ink-strong/85 hover:bg-white/70 transition-all"
+                  aria-label="编辑回忆"
+                  className="w-7 h-7 rounded-full flex items-center justify-center text-lm-ink-strong/55 hover:text-lm-ink-strong/85 hover:bg-white/75 transition-[color,background-color]"
                 >
-                  ✎
+                  <EditIcon className="w-3.5 h-3.5" />
                 </button>
                 <button
+                  type="button"
                   onClick={onExpand}
                   title="翻开回忆"
-                  className="md:hidden w-7 h-7 rounded-full flex items-center justify-center text-lm-ink-strong/40 hover:text-lm-ink-strong/70 hover:bg-white/70 transition-all"
+                  aria-label="翻开回忆"
+                  className="md:hidden w-7 h-7 rounded-full flex items-center justify-center text-lm-ink-strong/45 hover:text-lm-ink-strong/80 hover:bg-white/75 transition-[color,background-color]"
                 >
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
                 </button>
@@ -225,7 +229,7 @@ export const EventPreviewCard = memo(function EventPreviewCard({
                 ...(total > 0 ? [{ k: 'Spent', v: formatCurrency(total) }] : [])
               ].map(({ k, v }) => (
                 <div key={k} className="flex items-baseline gap-2 min-w-0">
-                  <dt className="shrink-0 text-[9.5px] leading-none tracking-[0.2em] uppercase text-lm-body/50 font-display">{k}</dt>
+                  <dt className="shrink-0 text-[10px] leading-none tracking-[0.18em] uppercase text-lm-body/55 font-display">{k}</dt>
                   <span aria-hidden className="flex-1 min-w-2 border-b border-dotted border-lm-line/80" />
                   <dd className="shrink-0 max-w-[62%] truncate text-[13px] leading-none text-lm-ink tabular-nums">{v}</dd>
                 </div>
