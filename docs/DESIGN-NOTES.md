@@ -423,14 +423,53 @@ settings 加 `setupCompletedAt`（空 = 未初始化，任何页强制跳 /setup
 
 ---
 
-## 当前阶段总结与下一步计划（截至 2026-11-27）
+## 第十二轮：轻构建 CI/CD、内嵌相机、居中导航、首屏与 PWA 品牌焕新（2026-12-22 ～ 2027-01-02 已上线）
 
-### 1. 已完成基线
-* **全站二级页面风格与功能闭环**：相册（影集橱窗 + 时光胶卷 + 缩略图/原图分层）、足迹（ECharts 地图 + 城市双向索引明信片 + 常驻城市分级）、纪念（16 枚勋章 / 心愿印章 / 火漆时间胶囊）、更多（情侣档案室 + 一键备份）、全站细节稳定性及自动化 CI/CD 部署均已就绪并稳定运行在 `https://lovexin.felixfeng.online`。
+* **GitHub Actions 离岸轻构建上线（`4a595dd`、`7cc10d8`、`0f74a8f`）**：
+  * `ali1`（2 核 1.8Gi）新增 `nexus` 后本机构建易打满内存/IOPS；重构 `.github/workflows/deploy.yml` 与 `Dockerfile` 为 **Actions `node:20-alpine` 容器内编译 → `scp` 单文件传轻量产物（`standalone-app` / `static` / `prisma`）→ 服务器复用常驻 `runtime/node_modules` 做纯 `COPY` 重建重启**（数秒完成、零编译压力、不影响 `nexus` / `frps`），稳定端到端 ~5 分钟全绿。
+* **新建事件拍照/选图闭环与内嵌相机（`6718719`、`6996ce2`、`3973c96`、`ee7f460`）**：
+  * 移动端 `BottomTabBar` 重构为 `2 + (+) + 2` 居中大加号（`首页 · 相册 · (+) · 足迹 · 纪念`），「更多」迁至顶栏右上角，移除首页悬浮圆球，桌面端顶栏右侧新增 `+ 记录`；
+  * 新增全局 `QuickAddSheet`（「拍一张 / 从相册选 / 先写文字回忆」+ 心愿/胶囊快捷入口）与 `InAppCameraModal`（`getUserMedia` 网页内取景、前后切换、重拍确认、1920px 上限），彻底替代会触发 Android PWA 杀后台重载与「内存不足」的 `capture="environment"`；
+  * `HeroSection` 改用仅挂载「当前张 + 下一张」+ `loading="eager"` + `onLoad` 门控实现低内存无缝交叉淡入；`HorizontalTimeline` 仅选中节点开启实时 `backdrop-filter`。
+* **视觉质感、弹窗与品牌识别统一（`dfaa511`、`c5f6eeb`、`5e02316`、`22cc2dc`、`bf91b24`、`52873ae`、`db4f4c5`、`4217032`）**：
+  * `HeroSection` 去除 `LOVING` 绿字徽章与 `🎂/💝/📅/⏰` 等系统彩绘 emoji，升级极简电影海报排版与高透倒计时玻璃票券；
+  * 全局统一 `.lm-glass-bar-bottom` 高不透明度磨砂实底（消除透字）、`.lm-fab-warm` 暖金高光按钮材质、`.lm-glass-icon-btn` 与细线矢量 `LockIcon` / `UnlockIcon`、以及 `--lm-ease` 弹窗/抽屉进场动画；
+  * `EventModal` 重构为手账式渐进披露抽屉（默认仅露标题、照片条、正文、一行 `日期 / 地点 / 心情` 胶囊），并移除移动端 `data-autofocus`、补全 `autoComplete="off"` 等属性抑制浏览器自动填充条；
+  * `MapPage` 空状态 `🗺️` 替换为 `MapIcon`；
+  * 使用 Nano Banana 焕新应用图标为**灵动渐变双心**（手机端直角全铺满 `icon-192` / `icon-512` / `apple-touch-icon`，浏览器端 `22%` 透明圆角 `favicon-32x32` / `favicon-64x64` / `app/icon.png`）；
+  * 站点标题改为动态联动 `coupleNames`（`lib/site-title.ts`）：`珍藏回忆 · 峰 & 欣`，无需改数据库；
+  * PWA `theme_color` / `viewport.themeColor` 改为 `#FBF8F4`（`THEME.bg`），与页面暖白底色无缝融合，`sw.js` 缓存升至 `v4`。
 
-### 2. 下一步待讨论与待实施重点（暂缓动工，后续细聊）
-1. **首页整体视觉与结构迁移**：
-   * 相册、足迹、纪念、更多已形成统一的新版高定暖白编辑感与磨砂玻璃体系，下一步集中讨论**首页（Hero 封面、横向时间轴、事件预览卡片、那年今日/盲盒与里程碑区）**如何做整体风格迁移与版面重构。
-2. **「新建事件 × 随手拍照」快捷链路设计**：
-   * **PWA 相机调用方案**：基于线上 HTTPS + PWA 环境，优先采用原生文件桥接（`<input type="file" accept="image/*" capture="environment" />` 直接拉起系统后置相机，配合 `multiple` 相册多选与现有客户端压缩 `compressImageFile`），保留手机原生 HDR/夜景/对焦画质；
-   * **流程与入口待定稿**：结合新版首页一起敲定——是在时间轴/悬浮 `+` 提供「拍一张记此刻」入口（**先拍照再建事件**：拍完带草稿图直达 `EventModal`），还是在 `EventModal` 内置照片待传区（**创建时一并选图/拍照**，点保存时合并创建与上传），以及是否附带从相册图片读取 EXIF 拍摄日期自动填表、调用相机前先过 PIN 鉴权等细节。
+---
+
+## 第十三轮规划：三套前端 Skill 审查报告与下一步优化清单（2027-01-02，仅记录未动代码）
+
+> 本节基于已安装的 3 个全局设计 Skill（`frontend-design`、`web-design-guidelines`、`ui-ux-pro-max`）对现有核心组件做代码级走查后整理，作为下一轮细磨待办。
+
+### 1. `web-design-guidelines` 工程规范待修项
+1. **键盘聚焦可见性（`focus-visible`）**：
+   * `components/EventModal.tsx`（L231、L378、L442、L455、L503、L570）多处输入框使用 `outline-none` 且仅微调边框色，建议统一补上柔和的 `focus-visible:ring-2 focus-visible:ring-lm-accent/35`。
+2. **显式声明过渡属性，替代 `transition-all`**：
+   * 涉及 `NavBar.tsx`（L55、L116）、`BottomTabBar.tsx`（L29、L35）、`EventPreviewCard.tsx`（L177、L184）、`EventModal.tsx`（L251、L378、L386、L399、L412、L580、L610）、`QuickAddSheet.tsx`（L96、L110）；后续收敛为 `transition-[transform,opacity,background-color,border-color,color,box-shadow]`，避免无关属性触发重排。
+3. **纯图标按钮无障碍补全**：
+   * `EventPreviewCard.tsx`（L176、L183）只有 `title`，补齐 `aria-label`；`NavBar.tsx`（L116 旧 `onSettings` 按钮）补齐 `aria-label` 并统一用细线 SVG 图标替代 `⚙`；`Toast.tsx` 可补 `role="status" aria-live="polite"`。
+4. **微小字号收口（可读性）**：
+   * 多处辅助标签落在 `8px–9.5px`：`NavBar.tsx`（L75 `8px`、L97 `8.5px`）、`HeroSection.tsx`（L146/L154 `8.5px`）、`QuickAddSheet.tsx`（L61 `9px`）、`EventPreviewCard.tsx`（L171/L228 `9.5px`）；下一轮建议统一抬至 **`10px` 起步**。
+5. **移动端触控体验**：
+   * 可在交互按钮/链接基础层补 `touch-action: manipulation`，消除部分移动浏览器的双击缩放延迟。
+
+### 2. `frontend-design` 审美与去模板感方向
+1. **减少重复的 `— ALL-CAPS EYEBROW` 模板装饰**：
+   * 目前 `— RECORD`、`— NEW MEMORY`、`— MEMORY`、`— ALBUM` 在多个浮层和卡片顶部高频出现，属于常见模板语汇；后续可只保留在少数主页面标题，弹窗和内卡片直接让中文衬线标题挑大梁，画面会更干净克制。
+2. **图标语言彻底收口**：
+   * `EventPreviewCard.tsx` 的 `✎` 编辑字符、`QuickAddSheet.tsx` 的 `✎` 文本字符建议替换为统一 `1.8px` 细线矢量 `EditIcon`，与 `NavBar`、`LockIcon`、`AlbumIcon`、`MapIcon` 保持完全一致。
+3. **动效做减法、重语义**：
+   * 收敛零散卡片 hover 上浮，把精致动效集中留在用户动作节点（打开/切换抽屉、底部 Tab 切换反馈、时光盲盒翻转、拍照快门确认）。
+
+### 3. `ui-ux-pro-max` 色彩定位参考（可选演进）
+* 数据库参考：`Diary & Journal App` 主调偏暖棕（`#92400E` / `#FFFBEB`），`Couple & Relationship App` 主调偏玫瑰（`#BE185D` / `#FDF2F8`）。
+* 现状：站内主体为暖白奶油（`#FBF8F4`）+ 焦糖棕（`#CC9266`），桌面新图标为**玫瑰珊瑚→莓果紫红双心**。两者目前都耐看；后续若想让站内与图标气质更呼应，只需在**极少数情绪点缀位（如心愿完成印章、重要倒计时高亮、纪念日彩蛋）**轻轻融入一点低饱和暖玫瑰色即可，不必大改底色。
+
+### 4. 已明确暂缓/不做的事项
+* **不自动读取照片 EXIF 覆盖事件日期**（站点按事件日期归档，自动改写容易弄乱）；
+* **首页「双人小便签」**暂放，后续有需要再评估。
