@@ -13,6 +13,7 @@ import { FallingHearts } from './FallingHearts';
 import { SkeletonCard } from './SkeletonCard';
 import { ConfirmDialog } from './modals/ConfirmDialog';
 import { Overlay } from './ui/Overlay';
+import { SegmentedControl } from './ui/SegmentedControl';
 
 const WISH_EMOJI_OPTIONS = ['💝', '🌸', '✈️', '🎬', '🍽️', '🏔️', '🎵', '📚', '🎁', '💍'];
 const CAPSULE_EMOJI_OPTIONS = ['💌', '💝', '🎁', '🌸', '💕', '🌹', '✨', '🎂'];
@@ -245,26 +246,16 @@ export function WishesCapsulesPage() {
           <h1 className="text-base sm:text-lg font-bold text-lm-ink font-serif-cn shrink-0">纪念</h1>
         </div>
 
-        <div className="flex items-center p-0.5 bg-white/70 backdrop-blur-md rounded-full border border-lm-border/70 shadow-2xs shrink-0">
-          {[
-            { key: 'achievements' as const, label: '勋章' },
-            { key: 'wishes' as const, label: '心愿' },
-            { key: 'capsules' as const, label: '胶囊' },
-          ].map(item => (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => setTab(item.key)}
-              className={`px-3 py-1 text-xs rounded-full transition-all duration-300 font-medium whitespace-nowrap ${
-                tab === item.key
-                  ? 'lm-glass-pill text-lm-accent-deep font-semibold shadow-xs'
-                  : 'text-lm-body/50 hover:text-lm-body/80'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          ariaLabel="纪念页面切换"
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: 'achievements', label: '勋章' },
+            { value: 'wishes', label: '心愿' },
+            { value: 'capsules', label: '胶囊' },
+          ]}
+        />
       </div>
 
       {/* ===== TAB 1: 恋爱成就勋章（默认高亮展示） ===== */}

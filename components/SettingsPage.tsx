@@ -13,6 +13,7 @@ import { UploadAuthError, uploadImageFile } from '../lib/upload-client';
 import { Toast } from './Toast';
 import { ConfirmDialog } from './modals/ConfirmDialog';
 import { SafeImage } from './SafeImage';
+import { SegmentedControl } from './ui/SegmentedControl';
 import { PinIcon } from './NavIcons';
 
 const TABS = [
@@ -209,22 +210,15 @@ export function SettingsPage() {
         </div>
       </div>
 
-      {/* 四段圆角磨砂切换胶囊 */}
-      <div className="flex gap-1 p-1 bg-white/70 backdrop-blur-md rounded-full border border-lm-border/70 shadow-2xs">
-        {TABS.map(t => (
-          <button
-            key={t.key}
-            onClick={() => setTab(t.key)}
-            className={`flex-1 py-2 text-xs rounded-full transition-all duration-300 font-medium ${
-              tab === t.key
-                ? 'lm-glass-pill text-lm-accent-deep font-semibold shadow-xs'
-                : 'text-lm-body/45 hover:text-lm-body/75'
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      {/* 四段圆角水光切换滑块 */}
+      <SegmentedControl
+        ariaLabel="设置分区切换"
+        size="md"
+        fullWidth
+        value={tab}
+        onChange={setTab}
+        options={TABS.map(t => ({ value: t.key, label: t.label }))}
+      />
 
       {/* ===== TAB 1: 情侣档案（去方框表单，改用编辑手账点线行） ===== */}
       {tab === 'date' && (

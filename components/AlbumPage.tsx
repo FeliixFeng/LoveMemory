@@ -9,6 +9,7 @@ import { Lightbox } from './Lightbox';
 import { SkeletonPage } from './SkeletonCard';
 import { SafeImage } from './SafeImage';
 import { Overlay } from './ui/Overlay';
+import { SegmentedControl } from './ui/SegmentedControl';
 import { PinIcon, CameraIcon, AlbumIcon } from './NavIcons';
 
 type ViewMode = 'albums' | 'stream';
@@ -127,30 +128,15 @@ export function AlbumPage() {
           <span className="text-[10px] text-lm-body/40 font-display">· {totalPhotos} PHOTOS</span>
         </div>
 
-        <div className="flex items-center p-0.5 bg-white/70 backdrop-blur-md rounded-full border border-lm-border/70 shadow-2xs">
-          <button
-            type="button"
-            onClick={() => setViewMode('albums')}
-            className={`px-3 py-1 text-xs rounded-full transition-[color,background-color,box-shadow,transform] duration-200 font-medium whitespace-nowrap ${
-              viewMode === 'albums'
-                ? 'lm-glass-pill text-lm-accent-deep font-semibold shadow-xs'
-                : 'text-lm-body/55 hover:text-lm-body/85'
-            }`}
-          >
-            影集
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewMode('stream')}
-            className={`px-3 py-1 text-xs rounded-full transition-[color,background-color,box-shadow,transform] duration-200 font-medium whitespace-nowrap ${
-              viewMode === 'stream'
-                ? 'lm-glass-pill text-lm-accent-deep font-semibold shadow-xs'
-                : 'text-lm-body/55 hover:text-lm-body/85'
-            }`}
-          >
-            胶卷
-          </button>
-        </div>
+        <SegmentedControl
+          ariaLabel="相册视图切换"
+          value={viewMode}
+          onChange={setViewMode}
+          options={[
+            { value: 'albums', label: '影集' },
+            { value: 'stream', label: '胶卷' },
+          ]}
+        />
       </div>
 
       {/* 空状态 */}

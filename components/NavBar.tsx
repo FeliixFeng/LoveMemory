@@ -45,19 +45,35 @@ export function NavBar({ isAuthenticated, onSettings, onPin, onAdd, coupleNames 
             <span className="text-[10px] tracking-[0.18em] text-lm-accent/80 font-display shrink-0">{namesLabel}</span>
           )}
           <span className="w-px h-4 bg-lm-accent/35 mx-1" />
-          <div className="flex items-center gap-1">
+          <div
+            className="lm-seg"
+            style={{ gridTemplateColumns: `repeat(${NAV_LINKS.length}, minmax(0, 1fr))` }}
+          >
+            {(() => {
+              const activeIdx = NAV_LINKS.findIndex(l => l.href === pathname);
+              if (activeIdx === -1) return null;
+              return (
+                <span
+                  aria-hidden
+                  className="lm-seg-thumb"
+                  style={{
+                    width: `calc((100% - 6px) / ${NAV_LINKS.length})`,
+                    transform: `translateX(${activeIdx * 100}%)`,
+                  }}
+                />
+              );
+            })()}
             {NAV_LINKS.map(link => {
               const active = pathname === link.href;
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`relative px-3.5 py-1.5 text-xs rounded-full transition-[color,background-color,box-shadow,transform] duration-200 flex items-center gap-1.5 active:scale-[0.96] ${active
-                    ? 'lm-glass-pill text-lm-accent-deep font-semibold'
-                    : 'text-lm-ink-strong/55 hover:text-lm-ink-strong/85 hover:bg-white/65'}`}
+                  aria-selected={active}
+                  className="lm-seg-btn px-3 py-1.5 text-xs rounded-full flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lm-accent/40"
                 >
-                  <link.Icon className={`w-4 h-4 leading-none transition-transform duration-300 ${active ? 'scale-[1.06]' : ''}`} />
-                  {link.label}
+                  <link.Icon className={`w-[15px] h-[15px] leading-none transition-transform duration-200 ${active ? 'scale-[1.06]' : ''}`} />
+                  <span>{link.label}</span>
                 </Link>
               );
             })}
@@ -84,14 +100,14 @@ export function NavBar({ isAuthenticated, onSettings, onPin, onAdd, coupleNames 
             <button
               type="button"
               onClick={onAdd}
-              className="lm-glass-chip hidden md:inline-flex items-center gap-1.5 h-8 pl-1.5 pr-3 rounded-full text-[11.5px] font-medium text-lm-ink tracking-[0.02em]"
+              className="lm-header-cta hidden md:inline-flex shrink-0"
             >
-              <span className="w-[20px] h-[20px] rounded-full bg-lm-accent/15 text-lm-accent-deep flex items-center justify-center">
-                <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2.4} viewBox="0 0 24 24">
+              <span className="lm-header-cta-orb">
+                <svg className="w-[13px] h-[13px]" fill="none" stroke="currentColor" strokeWidth={2.6} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14m7-7H5" />
                 </svg>
               </span>
-              <span>记录</span>
+              <span className="text-xs font-semibold tracking-[0.02em]">记下此刻</span>
             </button>
           )}
           <span className="hidden md:block w-px h-4 bg-lm-line/80 mx-1" aria-hidden />
