@@ -2,7 +2,7 @@
 
 import { memo, useRef, useEffect, useMemo, useState } from 'react';
 import { Event } from '../lib/types';
-import { resolveEventEmoji } from '../lib/utils';
+import { resolveEventIconId, getIcon3dUrl } from '../lib/utils';
 
 /* ── 几何常量 ───────────────────────────────────────────────
    节点放在固定高度的槽里垂直居中：选中/未选中尺寸变化时，
@@ -166,7 +166,12 @@ export const HorizontalTimeline = memo(function HorizontalTimeline({
             }}
           >
             <Glint active={false} />
-            ✨
+            <img
+              src={getIcon3dUrl('star')}
+              alt=""
+              className="relative w-6 h-6 object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.28)] select-none"
+              draggable={false}
+            />
           </div>
         </div>
 
@@ -240,7 +245,13 @@ export const HorizontalTimeline = memo(function HorizontalTimeline({
                   }}
                 >
                   <Glint active={isSelected} />
-                  <span className="relative">{resolveEventEmoji(ev.icon, ev.title)}</span>
+                  <img
+                    src={getIcon3dUrl(resolveEventIconId(ev.icon, ev.title))}
+                    alt=""
+                    className={`relative object-contain drop-shadow-[0_3px_6px_rgba(0,0,0,0.28)] select-none ${isSelected ? 'w-[44px] h-[44px]' : 'w-[34px] h-[34px]'}`}
+                    style={{ transition: `width 280ms ${EASE}, height 280ms ${EASE}` }}
+                    draggable={false}
+                  />
                 </div>
               </div>
 

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Event, Photo } from '../lib/types';
 import { findNearestMilestone, findOnThisDay, localTodayStr, pickRandomMemory } from '../lib/flashback';
-import { fmt, fmtRange, getEmoji } from '../lib/utils';
+import { fmt, fmtRange, resolveEventIconId } from '../lib/utils';
 import { resolveEventCoverUrls } from '../lib/image';
 import { SafeImage } from './SafeImage';
 import { EventBadge } from './EventBadge';
@@ -80,7 +80,7 @@ export function MemoryFlashback({
                   className="object-cover"
                 />
               ) : (
-                <EventBadge emoji={getEmoji(displayEvent.icon)} />
+                <EventBadge iconId={resolveEventIconId(displayEvent.icon, displayEvent.title)} />
               )}
             </button>
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Event, Photo, Expense } from '../lib/types';
-import { getEmoji, fmtRange, formatCurrency, calcTotalExpenses, getMoodEmoji } from '../lib/utils';
+import { resolveEventIconId, fmtRange, formatCurrency, calcTotalExpenses, getMoodEmoji } from '../lib/utils';
 import { EXPENSE_CATEGORIES } from '../lib/constants';
 import { getPhotoOriginalUrl, getPhotoThumbUrl } from '../lib/image';
 import { ExpenseItem } from './ExpenseItem';
@@ -99,7 +99,7 @@ export function EventDetail({
         <div className="sticky top-0 bg-lm-bg/92 backdrop-blur-xl z-10 px-5 py-4 border-b border-lm-line/40">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3 min-w-0">
-              <EventBadge emoji={getEmoji(event.icon)} size="lg" />
+              <EventBadge iconId={resolveEventIconId(event.icon, event.title)} size="lg" />
               <div className="min-w-0">
                 <h2 id="event-detail-title" className="text-[17px] font-bold text-lm-ink font-serif-cn truncate leading-tight">
                   {event.title || '未命名事件'}

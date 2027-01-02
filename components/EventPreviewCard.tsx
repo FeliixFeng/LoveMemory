@@ -2,7 +2,7 @@
 
 import { memo, useRef } from 'react';
 import { Event, Photo, Expense } from '../lib/types';
-import { resolveEventEmoji, fmtRange, formatCurrency, calcTotalExpenses, getMoodEmoji } from '../lib/utils';
+import { resolveEventIconId, fmtRange, formatCurrency, calcTotalExpenses, getMoodEmoji } from '../lib/utils';
 import { getPhotoOriginalUrl, getPhotoThumbUrl } from '../lib/image';
 import { SafeImage } from './SafeImage';
 import { EventBadge } from './EventBadge';
@@ -194,7 +194,7 @@ export const EventPreviewCard = memo(function EventPreviewCard({
 
             {/* 标题 —— emoji 装进暖底徽章，不再裸挂 */}
             <div className="flex items-center gap-2.5 mt-2 md:mt-2.5 min-w-0 shrink-0">
-              <EventBadge emoji={resolveEventEmoji(event.icon, event.title)} className="md:w-7 md:h-7 md:text-[15px] md:rounded-[10px]" />
+              <EventBadge iconId={resolveEventIconId(event.icon, event.title)} className="md:w-7 md:h-7 md:rounded-[10px]" />
               <h3 className="text-[17px] md:text-[23px] font-bold text-lm-ink truncate font-serif-cn leading-[1.2] tracking-tight">
                 {event.title || '未命名事件'}
               </h3>

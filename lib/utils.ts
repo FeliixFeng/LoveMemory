@@ -23,16 +23,26 @@ export function suggestIconId(title: string): string | null {
   return null;
 }
 
-/* 展示层智能防撞脸：老数据若使用泛用 food/camera/photo 且标题有明确场景，自动细化显示，不改数据库 */
-export function resolveEventEmoji(icon: string, title?: string): string {
+/* 展示层统一解析事件图标 id（兼容老数据 id + 标题关键词防撞脸，不改数据库） */
+export function resolveEventIconId(icon: string, title?: string): string {
   const normalized = ICON_MAP[icon] || icon;
   if (title) {
     const suggested = suggestIconId(title);
     if (suggested && (normalized === 'food' || normalized === 'camera' || normalized === 'star' || !normalized)) {
-      return getEmoji(suggested);
+      return suggested;
     }
   }
-  return getEmoji(normalized);
+  return ICONS.some(i => i.id === normalized) ? normalized : 'star';
+}
+
+export function getIcon3dUrl(iconId: string): string {
+  const safe = ICONS.some(i => i.id === iconId) ? iconId : 'star';
+  return `/icons-3d/${safe}.png`;
+}
+
+/* 展示层智能防撞脸：老数据若使用泛用 food/camera/photo 且标题有明确场景，自动细化显示，不改数据库 */
+export function resolveEventEmoji(icon: string, title?: string): string {
+  return getEmoji(resolveEventIconId(icon, title));
 }
 
 export function fmt(d: string): string {

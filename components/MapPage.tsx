@@ -6,7 +6,7 @@ import { useAppData } from '../hooks/useAppData';
 import type { Event, Photo } from '../lib/types';
 import { PROVINCE_FULL_NAMES } from '../lib/map-data';
 import { isPlaceholderLocation, resolveEventPlace } from '../lib/place';
-import { calcTripDays, formatCurrency, fmtRange, getEmoji, getMoodEmoji } from '../lib/utils';
+import { calcTripDays, formatCurrency, fmtRange, resolveEventIconId, getMoodEmoji } from '../lib/utils';
 import { getPhotoOriginalUrl, getPhotoThumbUrl, resolveEventCoverUrls } from '../lib/image';
 import { PinIcon, CameraIcon, MapIcon } from './NavIcons';
 import { SafeImage } from './SafeImage';
@@ -705,7 +705,7 @@ export function MapPage() {
                       className="lm-card rounded-3xl p-4 space-y-3 border border-lm-border/60"
                     >
                       <div className="flex items-start gap-3">
-                        <EventBadge emoji={getEmoji(ev.icon)} />
+                        <EventBadge iconId={resolveEventIconId(ev.icon, ev.title)} />
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-2">
                             <h3 className="text-sm sm:text-base font-bold text-lm-ink font-serif-cn truncate flex items-center gap-1.5">

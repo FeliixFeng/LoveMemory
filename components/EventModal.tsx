@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Event } from '../lib/types';
 import { ICONS, MOODS } from '../lib/constants';
 import { ALL_CITIES, resolveCity, resolvePlace } from '../lib/place';
-import { calcTripDays, suggestIconId } from '../lib/utils';
+import { calcTripDays, getIcon3dUrl, suggestIconId } from '../lib/utils';
 import { Overlay } from './ui/Overlay';
 import { AlbumIcon, CameraIcon, PinIcon } from './NavIcons';
 import { InAppCameraModal } from './InAppCameraModal';
@@ -202,7 +202,7 @@ export function EventModal({
             aria-expanded={iconOpen}
             className="relative shrink-0 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-lm-accent/50 active:scale-95 transition-transform"
           >
-            <EventBadge emoji={currentIcon.emoji} size="lg" />
+            <EventBadge iconId={currentIcon.id} size="lg" />
             <span
               aria-hidden
               className="absolute -right-1 -bottom-1 w-[17px] h-[17px] rounded-full bg-white border border-lm-line/80 shadow-xs flex items-center justify-center text-lm-body/60"
@@ -258,7 +258,12 @@ export function EventModal({
                         : 'bg-white/70 border-transparent hover:border-lm-line hover:bg-white'
                     }`}
                   >
-                    {ic.emoji}
+                    <img
+                      src={getIcon3dUrl(ic.id)}
+                      alt={ic.label}
+                      className="w-7 h-7 object-contain drop-shadow-[0_1px_2px_rgba(44,36,32,0.16)]"
+                      draggable={false}
+                    />
                   </button>
                 );
               })}
