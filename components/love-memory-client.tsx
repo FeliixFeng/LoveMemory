@@ -5,7 +5,7 @@ import { useAuth } from './SiteLayoutClient';
 import { AmbientBackdrop } from './AmbientBackdrop';
 import { PolaroidDeck } from './PolaroidDeck';
 import { HorizontalTimeline } from './HorizontalTimeline';
-import { MilestoneTicketDeck, buildMilestoneTickets } from './MilestoneTicketDeck';
+import { CountdownStickerStack, MilestoneTicketDeck } from './MilestoneTicketDeck';
 import { EncounterButton } from './EncounterButton';
 import { EmptyState } from './EmptyState';
 import { EventDetail } from './EventDetail';
@@ -22,17 +22,17 @@ import { resolveEventIconId } from '../lib/utils';
 import { collectPlaces } from '../lib/place';
 
 const FALLBACK_QUOTES = [
+  '余生请多指教',
   '和你在一起，每天都很特别',
   '把平凡的日子过成诗',
-  '世界再大，刚好遇见你',
+  '风很温柔，你也是',
+  '慢慢来，我们还有很多个四季',
+  '世界很大，刚好遇见你',
+  '愿我们永远并肩看日落',
+  '今天的风，好像也带着你的味道',
+  '想和你在每个普通晚上吃晚饭',
+  '所有的小确幸，都是关于你',
 ];
-
-function shortenTicketLabel(label: string) {
-  return label
-    .replace(/^在一起第\s*/, '')
-    .replace(/^距离\s*/, '')
-    .trim();
-}
 
 /* 数字滚动。起始值只在动画结束时更新，防止 StrictMode 双跑卡在 0。 */
 function useAnimatedNum(target: number, duration = 900) {
@@ -90,20 +90,42 @@ export function LoveMemoryClient() {
   const [eventSaving, setEventSaving] = useState(false);
   const [eventSavingLabel, setEventSavingLabel] = useState('');
   const [quoteIdx, setQuoteIdx] = useState(0);
-  // Start on the 2nd ticket when multiple exist so mobile top sticker doesn't repeat the bottom milestone deck
-  const [ticketIdx, setTicketIdx] = useState(1);
+  const [prevQuoteIdx, setPrevQuoteIdx] = useState<number | null>(null);
 
   const quoteList = useMemo(() => {
     const custom = (data.loveQuotes || []).map(q => q.content?.trim()).filter(Boolean) as string[];
-    return custom.length > 0 ? custom : FALLBACK_QUOTES;
+    const merged = [...custom];
+    for (const q of FALLBACK_QUOTES) {
+      if (!merged.includes(q)) merged.push(q);
+    }
+    return merged;
   }, [data.loveQuotes]);
 
-  const tickets = useMemo(
-    () => buildMilestoneTickets(data.startDate, data.countdowns || []),
-    [data.startDate, data.countdowns]
-  );
+  function switchQuoteNext() {
+    if (quoteList.length <= 1) return;
+    setQuoteIdx(curr => {
+      setPrevQuoteIdx(curr);
+      return (curr + 1) % quoteList.length;
+    });
+  }
 
-  const activeTicket = tickets[tickets.length > 1 ? ticketIdx % tickets.length : 0];
+  useEffect(() => {
+    if (prevQuoteIdx === null) return;
+    const t = setTimeout(() => setPrevQuoteIdx(null), 650);
+    return () => clearTimeout(t);
+  }, [prevQuoteIdx]);
+
+  // Soft whisper-like auto crossfade for quotes every 6.5s
+  useEffect(() => {
+    if (quoteList.length <= 1) return;
+    const timer = setInterval(() => {
+      setQuoteIdx(curr => {
+        setPrevQuoteIdx(curr);
+        return (curr + 1) % quoteList.length;
+      });
+    }, 6500);
+    return () => clearInterval(timer);
+  }, [quoteList.length]);
 
   const placeCount = useMemo(
     () => collectPlaces(data.events || []).length,
@@ -201,7 +223,7 @@ export function LoveMemoryClient() {
 
       <main
         ref={homeStageRef}
-        className="relative z-10 max-w-lg md:max-w-3xl lg:max-w-5xl mx-auto px-4 md:px-6 lg:px-8 pt-[max(0.65rem,env(safe-area-inset-top))] md:pt-[74px] pb-[calc(5.1rem_+_env(safe-area-inset-bottom))] md:pb-5 h-[100dvh] max-h-[100dvh] overflow-x-hidden overflow-y-auto md:overflow-hidden flex flex-col justify-between gap-2 md:gap-3"
+        className="relative z-10 max-w-lg md:max-w-3xl lg:max-w-5xl mx-auto px-4 md:px-6 lg:px-8 pt-[max(0.65rem,env(safe-area-inset-top))] md:pt-[74px] pb-[calc(5.1rem_+_env(safe-area-inset-bottom))] md:pb-5 h-[100svh] md:h-[100dvh] max-h-[100svh] md:max-h-[100dvh] overflow-x-hidden overflow-y-auto md:overflow-hidden flex flex-col justify-between gap-2 md:gap-3"
         style={{ overflowAnchor: 'none' }}
       >
         {/* Main stage: Mobile top-weighted single-column stack / Desktop centered 2-column spread */}
@@ -210,47 +232,71 @@ export function LoveMemoryClient() {
           <section className="lg:col-span-5 flex flex-col justify-center gap-2 lg:gap-4 shrink-0">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] md:text-[11.5px] font-medium tracking-[0.16em] text-[#6B5344] truncate mb-0.5 md:mb-1">
-                  珍藏回忆{namesLabel ? ` · ${namesLabel}` : ''}
-                </p>
+                {/* Editorial eyebrow bar matching inner pages (— OUR STORY 珍藏回忆 · 峰 · 欣) */}
+                <div className="flex items-center gap-1.5 mb-1.5 min-w-0">
+                  <span aria-hidden className="w-3.5 h-px bg-[#D98295]/80 shrink-0" />
+                  <span className="text-[10px] tracking-[0.22em] uppercase text-[#B56577] font-display shrink-0">
+                    OUR STORY
+                  </span>
+                  <span className="text-[11px] font-medium font-serif-cn text-[#4E382B] shrink-0">
+                    珍藏回忆
+                  </span>
+                  {namesLabel && (
+                    <span className="px-1.5 py-[1px] rounded-full bg-white/62 border border-white/85 text-[10px] font-medium text-[#7A5042] shrink-0 shadow-[0_1px_4px_-2px_rgba(61,40,28,0.12)]">
+                      {namesLabel}
+                    </span>
+                  )}
+                </div>
+
+                {/* Days counter: warm mocha-rosewood serif (not harsh black), baseline aligned */}
                 <div className="flex items-baseline gap-1.5 leading-none">
-                  <span className="text-[42px] md:text-[56px] lg:text-[70px] font-bold tracking-tight text-lm-ink-strong tabular-nums font-display">
+                  <span className="text-[13px] md:text-[15px] font-medium tracking-[0.04em] text-[#7A5D50] font-hand">
+                    相伴
+                  </span>
+                  <span
+                    className="text-[44px] md:text-[58px] lg:text-[72px] font-bold tracking-[-0.02em] text-[#4E362E] tabular-nums font-display"
+                    style={{ textShadow: '0 2px 12px rgba(214,138,154,0.18)' }}
+                  >
                     {animDays}
                   </span>
-                  <span className="text-[15px] md:text-[17px] font-medium text-[#5C3D2A]">天</span>
+                  <span className="text-[16px] md:text-[18px] font-medium font-hand text-[#C06B7E]">
+                    天
+                  </span>
                 </div>
+
+                {/* Soft handwritten quote ribbon (fixed width so crossfade never jumps) */}
                 <button
                   type="button"
-                  onClick={() => setQuoteIdx(i => (i + 1) % quoteList.length)}
-                  className="mt-1 md:mt-2 text-left text-[12px] md:text-[13.5px] text-[#5C4436] hover:text-lm-ink-strong transition-colors max-w-[240px] lg:max-w-[340px] truncate block cursor-pointer"
-                  title="点击切换一句"
+                  onClick={switchQuoteNext}
+                  className="lm-quote-ribbon mt-2 flex items-center gap-1.5 px-3 py-1.5 rounded-full w-[232px] lg:w-[300px] cursor-pointer overflow-hidden"
+                  title="轻点换一句"
                 >
-                  — {currentQuote}
+                  <span aria-hidden className="text-[14px] leading-none text-[#DC879A] font-display -mt-0.5 shrink-0">“</span>
+                  <span className="flex-1 inline-grid items-center min-w-0 text-center">
+                    {prevQuoteIdx !== null && prevQuoteIdx !== quoteIdx && (
+                      <span
+                        key={`prev-${prevQuoteIdx}`}
+                        aria-hidden
+                        className="col-start-1 row-start-1 text-[13px] md:text-[14.5px] font-hand tracking-[0.04em] text-[#5C4033] truncate leading-snug pointer-events-none"
+                        style={{ animation: 'quoteFadeOut 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards' }}
+                      >
+                        {quoteList[prevQuoteIdx % quoteList.length]}
+                      </span>
+                    )}
+                    <span
+                      key={`curr-${quoteIdx}`}
+                      className="col-start-1 row-start-1 text-[13px] md:text-[14.5px] font-hand tracking-[0.04em] text-[#5C4033] truncate leading-snug"
+                      style={{ animation: prevQuoteIdx !== null ? 'quoteFadeIn 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards' : undefined }}
+                    >
+                      {currentQuote}
+                    </span>
+                  </span>
+                  <span aria-hidden className="text-[14px] leading-none text-[#DC879A] font-display -mt-0.5 shrink-0">”</span>
                 </button>
               </div>
 
-              {/* Mobile & Tablet only: Right tilted countdown ticket sticker (shows different countdown when multiple exist) */}
-              {activeTicket && (
-                <button
-                  type="button"
-                  onClick={() => setTicketIdx(i => (i + 1) % tickets.length)}
-                  className="lg:hidden lm-ticket-sticker shrink-0 px-3 py-1.5 text-center min-w-[82px] max-w-[116px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E18A9C]/50 cursor-pointer"
-                  title={tickets.length > 1 ? '轻点切换倒计时' : undefined}
-                >
-                  <span className="block text-[10px] font-medium text-[#5C4436] whitespace-nowrap leading-tight">
-                    {shortenTicketLabel(activeTicket.label)}
-                  </span>
-                  <span
-                    className="block text-[20px] font-bold tabular-nums font-display leading-tight mt-0.5"
-                    style={{ color: activeTicket.accent }}
-                  >
-                    {activeTicket.daysLeft === 0 ? '今天' : activeTicket.daysLeft}
-                  </span>
-                  {activeTicket.daysLeft !== 0 && (
-                    <span className="block text-[10px] text-[#6B584C] leading-none">天后</span>
-                  )}
-                </button>
-              )}
+              {/* Mobile & Tablet only: Stacked tilted countdown stickers strictly from Settings */}
+              <CountdownStickerStack countdowns={data.countdowns || []} startDate={data.startDate} />
             </div>
 
             {/* Desktop hairline divider */}
@@ -258,7 +304,14 @@ export function LoveMemoryClient() {
 
             {/* Desktop only: Milestone ticket deck + Encounter button */}
             <div className="hidden lg:flex items-center gap-3.5 max-w-[390px]">
-              <MilestoneTicketDeck startDate={data.startDate} countdowns={data.countdowns || []} />
+              <MilestoneTicketDeck
+                startDate={data.startDate}
+                wishes={data.wishes || []}
+                capsules={data.capsules || []}
+                days={days}
+                eventCount={data.events.length}
+                placeCount={placeCount}
+              />
               <EncounterButton onTrigger={handleEncounter} disabled={data.events.length === 0} />
             </div>
 
@@ -316,7 +369,14 @@ export function LoveMemoryClient() {
 
           {/* Mobile & Tablet: Vertical Milestone Ticket Deck + Encounter Button */}
           <div className="flex lg:hidden items-center gap-3 isolate overflow-visible px-0.5">
-            <MilestoneTicketDeck startDate={data.startDate} countdowns={data.countdowns || []} />
+            <MilestoneTicketDeck
+              startDate={data.startDate}
+              wishes={data.wishes || []}
+              capsules={data.capsules || []}
+              days={days}
+              eventCount={data.events.length}
+              placeCount={placeCount}
+            />
             <EncounterButton onTrigger={handleEncounter} disabled={data.events.length === 0} />
           </div>
 

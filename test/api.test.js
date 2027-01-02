@@ -599,10 +599,12 @@ test('achievements helper computes unlocked badges across time, footprint, and m
 
   const badges = ach.computeAchievements(sampleData, 2887);
   const byId = new Map(badges.map(b => [b.id, b]));
-  assert.equal(byId.get('time-2000')?.unlocked, true);
+  assert.equal(badges.length, 9);
+  assert.equal(byId.get('time-1000')?.unlocked, true);
   assert.equal(byId.get('time-3000')?.unlocked, false);
-  assert.equal(byId.get('map-3p')?.unlocked, true);
+  assert.equal(byId.get('map-5c')?.unlocked, false);
   assert.equal(byId.get('map-trip')?.unlocked, true);
+  assert.equal(byId.get('mem-first')?.unlocked, true);
   assert.equal(byId.get('wish-1')?.unlocked, true);
 });
 

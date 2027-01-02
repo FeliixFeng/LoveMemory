@@ -193,7 +193,7 @@ export function WishesCapsulesPage() {
         <Overlay
           onClose={() => setOpenCapsuleId(null)}
           layer="modal"
-          panelClassName="w-full sm:max-w-md bg-lm-bg rounded-t-3xl sm:rounded-3xl p-6 pb-[calc(env(safe-area-inset-bottom)_+_1.5rem)] sm:pb-6 sm:shadow-2xl border border-white/80"
+          panelClassName="lm-sheet-paper w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 pb-[calc(env(safe-area-inset-bottom)_+_1.5rem)] sm:pb-6 sm:shadow-2xl"
         >
           <div className="w-10 h-1 bg-lm-line rounded-full mx-auto mb-5 sm:hidden" />
           <div className="space-y-5">
@@ -229,7 +229,7 @@ export function WishesCapsulesPage() {
               )}
               <button
                 onClick={() => setOpenCapsuleId(null)}
-                className="w-full py-2.5 rounded-full bg-gradient-to-r from-lm-accent to-lm-accent-deep text-white text-xs font-medium shadow-sm active:scale-[0.98] transition-transform"
+                className="lm-blush-pill w-full py-2.5 rounded-full text-xs font-semibold"
               >
                 折好收起
               </button>
@@ -273,14 +273,14 @@ export function WishesCapsulesPage() {
                 </h2>
               </div>
               <div className="text-right shrink-0">
-                <span className="text-2xl font-bold text-lm-accent-deep font-display tabular-nums">
+                <span className="text-2xl font-bold text-[#C86E82] font-display tabular-nums">
                   {unlockPercent}%
                 </span>
               </div>
             </div>
-            <div className="h-1.5 w-full rounded-full bg-lm-line/50 overflow-hidden">
+            <div className="h-1.5 w-full rounded-full bg-lm-accent/12 overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-lm-blush via-lm-accent to-lm-accent-deep transition-all duration-700"
+                className="h-full rounded-full bg-gradient-to-r from-[#F3B5C1] to-[#E18A9C] transition-all duration-700"
                 style={{ width: `${Math.max(4, unlockPercent)}%` }}
               />
             </div>
@@ -303,7 +303,7 @@ export function WishesCapsulesPage() {
                       key={badge.id}
                       className={`rounded-2xl p-3.5 transition-all relative overflow-hidden ${
                         badge.unlocked
-                          ? 'lm-glass-panel border border-lm-accent/35 shadow-xs'
+                          ? 'lm-glass-panel border border-[#E18A9C]/35 shadow-xs'
                           : 'bg-white/45 border border-dashed border-lm-line/70 opacity-80'
                       }`}
                     >
@@ -338,7 +338,7 @@ export function WishesCapsulesPage() {
                       {!badge.unlocked && (
                         <div className="mt-2.5 h-1 rounded-full bg-lm-line/40 overflow-hidden">
                           <div
-                            className="h-full rounded-full bg-lm-accent/55"
+                            className="h-full rounded-full bg-gradient-to-r from-[#F3B5C1] to-[#E18A9C]"
                             style={{ width: `${Math.max(4, badge.progress)}%` }}
                           />
                         </div>
@@ -401,7 +401,7 @@ export function WishesCapsulesPage() {
               />
               <div className="flex gap-2 justify-end">
                 <button onClick={() => setShowAddWish(false)} className="px-3 py-1.5 text-xs text-lm-body/60">取消</button>
-                <button onClick={() => withAuth(createWish)} className="px-4 py-1.5 text-xs rounded-full bg-gradient-to-r from-lm-accent to-lm-accent-deep text-white font-medium">保存心愿</button>
+                <button onClick={() => withAuth(createWish)} className="lm-blush-pill px-4 py-1.5 text-xs rounded-full font-semibold">保存心愿</button>
               </div>
             </div>
           )}
@@ -553,7 +553,7 @@ export function WishesCapsulesPage() {
               </div>
               <div className="flex gap-2 justify-end">
                 <button onClick={() => setShowAddCapsule(false)} className="px-3 py-1.5 text-xs text-lm-body/60">取消</button>
-                <button onClick={() => withAuth(createCapsule)} className="px-4 py-1.5 text-xs rounded-full bg-gradient-to-r from-lm-accent to-lm-accent-deep text-white font-medium">火漆封存</button>
+                <button onClick={() => withAuth(createCapsule)} className="lm-blush-pill px-4 py-1.5 text-xs rounded-full font-semibold">火漆封存</button>
               </div>
             </div>
           )}

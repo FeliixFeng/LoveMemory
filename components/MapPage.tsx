@@ -563,12 +563,14 @@ export function MapPage() {
           <button
             type="button"
             onClick={handleRandomRoam}
-            className="lm-glass-chip px-3 py-1 rounded-full text-xs font-medium text-lm-accent-deep inline-flex items-center gap-1.5 active:scale-95 transition-all shrink-0"
+            className="lm-roam-chip px-3 py-1.5 rounded-full text-[11.5px] font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+            title="随机去一座城"
           >
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M15.8 8.2l-2.1 5.5-5.5 2.1 2.1-5.5z" />
             </svg>
-            <span>随机漫游</span>
+            <span>漫游</span>
           </button>
         )}
       </div>
@@ -606,8 +608,8 @@ export function MapPage() {
                     onClick={() => setSelectedId(bucket.id)}
                     className={`w-[122px] sm:w-auto shrink-0 rounded-2xl overflow-hidden text-left transition-all duration-300 border ${
                       active
-                        ? 'lm-glass-pill border-lm-accent/60 shadow-sm'
-                        : 'bg-white/65 border-lm-border/70 hover:bg-white/90'
+                        ? 'lm-glass-pill border-[#E18A9C]/65 shadow-[0_6px_16px_-8px_rgba(212,118,138,0.34)]'
+                        : 'bg-white/70 border-lm-border/70 hover:bg-white/92'
                     }`}
                   >
                     <div className="relative h-14 w-full bg-lm-line/20 overflow-hidden">

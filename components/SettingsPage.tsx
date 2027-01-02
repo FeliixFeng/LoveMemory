@@ -161,7 +161,7 @@ export function SettingsPage() {
               <span className="w-11 h-11 rounded-full bg-gradient-to-br from-lm-blush to-lm-accent text-white font-serif-cn font-bold text-base flex items-center justify-center border-2 border-white shadow-sm">
                 {nameA.slice(0, 1)}
               </span>
-              <span className="-ml-3 w-11 h-11 rounded-full bg-gradient-to-br from-lm-accent to-lm-accent-deep text-white font-serif-cn font-bold text-base flex items-center justify-center border-2 border-white shadow-sm">
+              <span className="-ml-3 w-11 h-11 rounded-full bg-gradient-to-br from-[#F3B5C1] to-[#E18A9C] text-white font-serif-cn font-bold text-base flex items-center justify-center border-2 border-white shadow-sm">
                 {nameB.slice(0, 1)}
               </span>
             </div>

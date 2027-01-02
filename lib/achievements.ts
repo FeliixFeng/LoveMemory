@@ -40,19 +40,12 @@ export function computeAchievements(data: AppData, daysTogether: number): Achiev
   const completedWishes = data.wishes.filter(w => w.isCompleted).length;
 
   const list: Achievement[] = [
-    // 时光里程碑
+    // 时光印记（3 枚核心里程碑）
     makeNumBadge('time-100', 'time', '百日初见', '相恋满 100 天', '🌱', daysTogether, 100, '天'),
-    makeNumBadge('time-520', 'time', '520 心动', '相恋满 520 天', '💗', daysTogether, 520, '天'),
     makeNumBadge('time-1000', 'time', '千日相守', '相恋满 1000 天', '✨', daysTogether, 1000, '天'),
-    makeNumBadge('time-2000', 'time', '两千昼夜', '相恋满 2000 天', '🌙', daysTogether, 2000, '天'),
-    makeNumBadge('time-5y', 'time', '五年之约', '携手走过 5 周年', '🥂', daysTogether, 1826, '天'),
-    makeNumBadge('time-3000', 'time', '三千朝暮', '向 3000 天进发', '👑', daysTogether, 3000, '天'),
+    makeNumBadge('time-3000', 'time', '三千朝暮', '携手迈向第 3000 天', '👑', daysTogether, 3000, '天'),
 
-    // 足迹探索
-    makeNumBadge('map-1', 'footprint', '启程出发', '点亮第 1 座城市', '📍', cityCount, 1, '城'),
-    makeNumBadge('map-3p', 'footprint', '山河初览', '足迹跨越 3 个省市', '🧭', provCount, 3, '省'),
-    makeNumBadge('map-5p', 'footprint', '五省行者', '足迹点亮 5 个省市', '🗺️', provCount, 5, '省'),
-    makeNumBadge('map-10c', 'footprint', '十城印记', '打卡 10 座不同城市', '✈️', cityCount, 10, '城'),
+    // 山河足迹（3 枚旅行印记）
     {
       id: 'map-trip',
       category: 'footprint',
@@ -63,11 +56,11 @@ export function computeAchievements(data: AppData, daysTogether: number): Achiev
       progressText: hasTrip ? '已解锁' : '待出发',
       progress: hasTrip ? 100 : 0
     },
+    makeNumBadge('map-5c', 'footprint', '五城留痕', '携手走过 5 座城市', '🧭', cityCount, 5, '城'),
+    makeNumBadge('map-10c', 'footprint', '十城印记', '足迹点亮 10 座城市', '✈️', cityCount, 10, '城'),
 
-    // 回忆与定格
-    makeNumBadge('mem-10', 'memory', '十段篇章', '记录 10 个珍贵事件', '📖', eventCount, 10, '条'),
-    makeNumBadge('mem-25', 'memory', '廿五时光', '记录 25 个珍贵事件', '📜', eventCount, 25, '条'),
-    makeNumBadge('photo-20', 'memory', '光影留痕', '留存 20 张双人照片', '📸', photoCount, 20, '张'),
+    // 生活定格（3 枚仪式感记录）
+    makeNumBadge('mem-first', 'memory', '故事开篇', '写下第 1 段回忆', '📖', eventCount, 1, '条'),
     makeNumBadge('photo-50', 'memory', '胶片藏家', '留存 50 张双人照片', '🎞️', photoCount, 50, '张'),
     makeNumBadge('wish-1', 'memory', '心愿成真', '共同完成第 1 个心愿', '🎁', completedWishes, 1, '个'),
   ];

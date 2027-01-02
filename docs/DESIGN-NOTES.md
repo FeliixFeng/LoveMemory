@@ -53,7 +53,30 @@
 - 无 OSS 降级：上传接口已自带本地落盘 fallback（`public/uploads/` + Next 静态服务 + docker 卷挂载），无 OSS 环境整站可用，无需改动
 - 旧 OSS 封面 `hero/1-6.jpg` 已由用户手动删除；线上设置里若隐藏过旧封面，URL 失配会全部重新显示，需在设置页重新隐藏
 
+## Round 14：拍立得 V6 首页重构 + 双端精修 + 抽屉与内页轻统一（2027-01-02）
+
+- **旧版存档**：改版前移动端截图已备份至 `~/Desktop/LoveMemory-旧版截图/`（`home-top-old.jpg`、`home-bottom-old.png`）。
+- **首页 V6.0–V6.2 架构**（零 DB 改动）：
+  - **三层背景**（`AmbientBackdrop.tsx` + `lib/mood-palette.ts`）：现有 `hero1–hero6` 虚化光影 + 5 组三点径向奶油水彩情绪色板（绑定 12 个精选 Fluent 3D 图标）+ 轻柔棉纸微粒纹理。
+  - **拍立得叠卡**（`PolaroidDeck.tsx`）：支持水平拖甩翻页、和纸胶带点击直接切下一张（重点照顾桌面端鼠标操作）、右下角缩小版「展开 ›」磨砂胶囊打开详情（取消整卡单击误触展开）、邮戳日期角标。
+  - **时间轴**（`HorizontalTimeline.tsx`）：恢复半透明磨砂玻璃圆珠；去掉圆珠下方重复日期；选中圆珠放大至 `66px`（图标 `38px`，严格居中防裁剪）+ 绝对同心双层玫瑰呼吸光环；移动端居中对称 + 左侧「✦ 未完待续」虚空占位节点；桌面端左对齐铺满 + 右边缘渐隐遮罩。
+  - **双叠卡分工**（`MilestoneTicketDeck.tsx`）：
+    - 移动端右上角 `CountdownStickerStack`：严格联动设置里的 `countdowns`，真实错角堆叠 + 卡片飞出切换（修复 `.lm-ticket-sticker` 非分层 `position: relative` 覆盖 `absolute` 的冲突）。
+    - 底部 `MilestoneTicketDeck`：去掉重复的倒计时，专注里程碑 / 周年 / 时间胶囊 / 心愿进度 / 时光档案，切换动画放慢至 `520ms–620ms` 更丝滑。
+  - **首页顶部与字体**：
+    - 移动端隐藏顶部 `NavBar`（桌面端与内页保留），主容器使用 `100svh` / 拍立得 `clamp(248px, 38svh, 330px)` 解决移动端刷新瞬间 `100dvh` 算高遮挡底栏问题；桌面端维持 `max-w-5xl` 居中双栏 + 3 格数据铭牌。
+    - 眉题对齐内页风格：`— OUR STORY 珍藏回忆` + `峰 · 欣` 小徽章；天数 `Playfair Display` 暖可可玫瑰棕 `#4E362E`（基线对齐 `相伴` 与浅玫瑰 `天`）。
+    - 情话库扩充至 10 句，引入 `--lm-font-hand`（楷体字体栈，零外网请求），固定宽度胶囊 + 双层交叉淡入淡出（彻底消除长短切换宽度跳动与卡顿）。
+  - **偶遇按钮防抖**（`EncounterButton.tsx`）：`contain: layout style` + `isolate` + 时间轴 `overflow-anchor: none`，点击切换底栏零位移。
+- **直连抽屉与内页轻统一**：
+  - `QuickAddSheet`、`EventModal`、`EventDetail`、`AlbumPage` 弹窗、`WishesCapsulesPage` 胶囊开启弹窗统一 `.lm-sheet-paper` 奶白磨砂纸感表面与 `.lm-blush-pill` 晨光蜜粉主按钮。
+  - 全局 `body` 增加极轻桃/粉/奶油水彩底色；`.lm-seg-btn` 选中态调柔为 `font-weight: 500` + `#3D281C`。
+  - 足迹页 `MapPage.tsx`：「随机漫游」+ 交叉箭头升级为 **`漫游` + 罗盘图标**（`.lm-roam-chip`）。
+  - 纪念页 `lib/achievements.ts`：恋爱勋章由 16 枚精简为 **9 枚高仪式感勋章**（3×3 对称），并同步更新 `test/api.test.js`。
+- **后续方向**：继续按真机体验深入打磨内页（相册 / 足迹 / 纪念 / 更多）与专属 AI 背景图。
+
 ## 首页时间轴节点 + 事件卡照片（2026-10-22 已改，未提交）
+
 
 用户对封面满意，只要求治两处：时间轴节点「有点 low」、事件卡照片「有时多有时少不好看」。以下为拍板口径。
 

@@ -314,7 +314,7 @@ export function AlbumPage() {
           onClose={() => setActiveAlbumKey(null)}
           layer="sheet"
           labelledBy="album-sheet-title"
-          panelClassName="w-full sm:max-w-3xl max-h-[86dvh] bg-lm-bg rounded-t-3xl sm:rounded-3xl overflow-y-auto pb-[env(safe-area-inset-bottom)] sm:shadow-2xl"
+          panelClassName="lm-sheet-paper w-full sm:max-w-3xl max-h-[86dvh] rounded-t-3xl sm:rounded-3xl overflow-y-auto pb-[env(safe-area-inset-bottom)] sm:shadow-2xl"
         >
           <div className="sticky top-0 bg-lm-bg/92 backdrop-blur-xl z-10 px-5 py-4 border-b border-lm-line/40 flex items-start justify-between gap-3">
             <div className="min-w-0">

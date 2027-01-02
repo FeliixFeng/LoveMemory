@@ -5,20 +5,14 @@ import { Event } from '../lib/types';
 import { resolveEventIconId, getIcon3dUrl } from '../lib/utils';
 
 const SLOT_W = 84;
-const SLOT_H = 66;
-const GAP = 20;
-const PAD_TOP = 10;
+const SLOT_H = 72;
+const GAP = 18;
+const PAD_TOP = 6;
 const LINE_Y = PAD_TOP + SLOT_H / 2;
 
 const NODE_IDLE = 44;
-const NODE_ACTIVE = 60;
+const NODE_ACTIVE = 66;
 const EASE = 'cubic-bezier(0.32, 1.36, 0.56, 1)';
-
-function shortDate(d: string) {
-  if (!d) return '';
-  const dt = new Date(`${d}T00:00:00`);
-  return `${String(dt.getMonth() + 1).padStart(2, '0')}.${String(dt.getDate()).padStart(2, '0')}`;
-}
 
 function getYear(d: string) {
   if (!d) return '';
@@ -143,7 +137,7 @@ export const HorizontalTimeline = memo(function HorizontalTimeline({
     <div ref={outerRef} className="w-full relative overflow-hidden">
       <div
         ref={setScrollRef}
-        className="flex items-start overflow-x-auto overflow-y-hidden overscroll-x-contain no-scrollbar pt-[10px] pb-1 relative"
+        className="flex items-start overflow-x-auto overflow-y-hidden overscroll-x-contain no-scrollbar pt-[6px] pb-1 relative"
         style={{
           gap: `${GAP}px`,
           paddingLeft: `${padX}px`,
@@ -217,7 +211,7 @@ export const HorizontalTimeline = memo(function HorizontalTimeline({
           const ev = item.event;
           const isSelected = String(ev.id) === selectedId;
           const size = isSelected ? NODE_ACTIVE : NODE_IDLE;
-          const imgSize = isSelected ? 34 : 25;
+          const imgSize = isSelected ? 38 : 25;
 
           return (
             <button
@@ -226,33 +220,43 @@ export const HorizontalTimeline = memo(function HorizontalTimeline({
               data-event-id={ev.id}
               onClick={() => onSelect(String(ev.id))}
               className="shrink-0 relative z-10 flex flex-col items-center group focus-visible:outline-none"
-              style={{ width: `${SLOT_W}px`, height: `${SLOT_H + 38}px` }}
+              style={{ width: `${SLOT_W}px`, height: `${SLOT_H + 22}px` }}
             >
               <div className="flex items-center justify-center relative" style={{ height: `${SLOT_H}px` }}>
                 {isSelected && (
-                  <span
-                    aria-hidden
-                    className="absolute rounded-full pointer-events-none"
-                    style={{
-                      width: `${NODE_ACTIVE + 12}px`,
-                      height: `${NODE_ACTIVE + 12}px`,
-                      background: 'radial-gradient(circle, rgba(225,138,156,0.28) 0%, rgba(225,138,156,0) 70%)',
-                      animation: 'lm-breathe 3.2s ease-in-out infinite',
-                    }}
-                  />
+                  <>
+                    <span
+                      aria-hidden
+                      className="absolute rounded-full pointer-events-none"
+                      style={{
+                        width: `${NODE_ACTIVE + 14}px`,
+                        height: `${NODE_ACTIVE + 14}px`,
+                        background: 'radial-gradient(circle, rgba(225,138,156,0.34) 0%, rgba(225,138,156,0) 70%)',
+                        animation: 'lm-breathe 3.2s ease-in-out infinite',
+                      }}
+                    />
+                    <span
+                      aria-hidden
+                      className="absolute rounded-full pointer-events-none border border-[#E18A9C]/35"
+                      style={{
+                        width: `${NODE_ACTIVE + 8}px`,
+                        height: `${NODE_ACTIVE + 8}px`,
+                      }}
+                    />
+                  </>
                 )}
                 <div
                   className={`${isSelected ? 'lm-glass-orb-active' : 'lm-glass-orb'} rounded-full flex items-center justify-center relative overflow-hidden cursor-pointer group-hover:scale-[1.06]`}
                   style={{
                     width: `${size}px`,
                     height: `${size}px`,
-                    transition: `width 280ms ${EASE}, height 280ms ${EASE}, box-shadow 260ms ease, transform 200ms ${EASE}`,
+                    transition: `width 280ms ${EASE}, height 280ms ${EASE}, box-shadow 260ms ease, transform 240ms ${EASE}`,
                   }}
                 >
                   <img
                     src={getIcon3dUrl(resolveEventIconId(ev.icon, ev.title))}
                     alt=""
-                    className="object-contain select-none drop-shadow-[0_2px_5px_rgba(44,36,32,0.20)]"
+                    className="object-contain select-none drop-shadow-[0_2px_6px_rgba(44,36,32,0.22)]"
                     style={{
                       width: `${imgSize}px`,
                       height: `${imgSize}px`,
@@ -266,24 +270,13 @@ export const HorizontalTimeline = memo(function HorizontalTimeline({
               <span
                 className="mt-1 truncate text-center leading-tight max-w-[80px]"
                 style={{
-                  fontSize: '11px',
-                  fontWeight: isSelected ? 600 : 500,
-                  color: isSelected ? '#241B16' : '#5C4436',
-                  transition: `color 240ms ${EASE}`,
+                  fontSize: isSelected ? '11.5px' : '11px',
+                  fontWeight: isSelected ? 700 : 500,
+                  color: isSelected ? '#1E1510' : '#5C4436',
+                  transition: `color 240ms ${EASE}, font-size 220ms ${EASE}`,
                 }}
               >
                 {ev.title || '未命名'}
-              </span>
-              <span
-                className="leading-tight tabular-nums mt-[2px]"
-                style={{
-                  fontSize: '10px',
-                  fontWeight: isSelected ? 600 : 500,
-                  color: isSelected ? '#C25B72' : '#735E52',
-                  transition: `color 240ms ${EASE}`,
-                }}
-              >
-                {shortDate(ev.date)}
               </span>
             </button>
           );

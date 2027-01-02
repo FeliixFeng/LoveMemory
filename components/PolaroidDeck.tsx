@@ -132,7 +132,7 @@ export function PolaroidDeck({
   return (
     <div className="relative w-full max-w-[356px] md:max-w-[408px] lg:max-w-[452px] mx-auto select-none">
       <div
-        className="relative h-[clamp(278px,43dvh,350px)] md:h-[396px] lg:h-[432px]"
+        className="relative h-[clamp(248px,38svh,330px)] md:h-[396px] lg:h-[432px]"
         style={{ touchAction: 'pan-y' }}
       >
         {stackOffsets.map(offset => {
