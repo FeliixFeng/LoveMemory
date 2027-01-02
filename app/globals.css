@@ -100,21 +100,21 @@ body {
   border-bottom: 1px solid rgba(173,124,87,0.12);
 }
 
-/* 移动端悬浮玻璃底栏 Dock：暖灰雾玻璃拉开与 #FBF8F4 暖白底的层级，滑过照片依然通透 */
+/* 移动端悬浮玻璃底栏 Dock：明亮干净的奶白磨砂玻璃，去灰调、靠投影与白边拉开层次 */
 .lm-glass-dock {
   background: linear-gradient(
     160deg,
-    rgba(236,228,219,0.74) 0%,
-    rgba(229,220,210,0.64) 100%
+    rgba(255,253,250,0.88) 0%,
+    rgba(250,246,241,0.80) 100%
   );
-  backdrop-filter: blur(24px) saturate(1.85) brightness(1.04);
-  -webkit-backdrop-filter: blur(24px) saturate(1.85) brightness(1.04);
-  border: 1px solid rgba(255,255,255,0.84);
+  backdrop-filter: blur(24px) saturate(1.6) brightness(1.04);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6) brightness(1.04);
+  border: 1px solid rgba(255,255,255,0.92);
   box-shadow:
-    inset 0 1.2px 0 rgba(255,255,255,0.94),
-    inset 0 -1px 0 rgba(61,40,28,0.06),
-    0 14px 32px -12px rgba(44,36,32,0.22),
-    0 2px 8px -2px rgba(44,36,32,0.07);
+    inset 0 1.2px 0 rgba(255,255,255,1),
+    inset 0 -1px 0 rgba(173,124,87,0.06),
+    0 12px 30px -12px rgba(44,36,32,0.16),
+    0 2px 8px -2px rgba(44,36,32,0.05);
 }
 
 /* ── 全局统一：提亮版 G3 深透水光滑块 + 轻快微弹位移 ── */
@@ -125,12 +125,12 @@ body {
   padding: 3px;
   border-radius: 9999px;
   user-select: none;
-  background: rgba(61,40,28,0.068);
+  background: rgba(61,40,28,0.048);
   backdrop-filter: blur(18px) saturate(1.45);
   -webkit-backdrop-filter: blur(18px) saturate(1.45);
   box-shadow:
-    inset 0 1px 2px rgba(61,40,28,0.075),
-    inset 0 0 0 0.5px rgba(255,255,255,0.52);
+    inset 0 1px 2px rgba(61,40,28,0.055),
+    inset 0 0 0 0.5px rgba(255,255,255,0.68);
 }
 
 .lm-seg-thumb {
@@ -230,11 +230,11 @@ body {
 .lm-blush-orb:active { transform: scale(0.92); }
 .lm-blush-orb:active svg { transform: rotate(90deg); }
 
-/* 桌面端顶栏「记下此刻」双层液态玻璃胶囊（内置晨光蜜粉小圆珠 + hover 柔光斜扫） */
+/* 桌面端顶栏「记下此刻」双层液态玻璃胶囊（内置晨光蜜粉小圆珠 + hover 柔光斜扫）
+   注意：不要在此写 display，避免覆盖 Tailwind 的 hidden md:inline-flex 导致移动端误显示 */
 .lm-header-cta {
   position: relative;
   overflow: hidden;
-  display: inline-flex;
   align-items: center;
   gap: 7px;
   height: 34px;
