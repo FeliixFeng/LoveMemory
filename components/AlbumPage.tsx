@@ -10,7 +10,7 @@ import { SkeletonPage } from './SkeletonCard';
 import { SafeImage } from './SafeImage';
 import { Overlay } from './ui/Overlay';
 import { SegmentedControl } from './ui/SegmentedControl';
-import { PinIcon, CameraIcon, AlbumIcon } from './NavIcons';
+import { PinIcon, CameraIcon, AlbumIcon, ChevronRightIcon } from './NavIcons';
 
 type ViewMode = 'albums' | 'stream';
 
@@ -208,8 +208,9 @@ export function AlbumPage() {
                       )}
                     </div>
 
-                    <span className="shrink-0 lm-glass-chip px-2.5 py-1 rounded-full text-[11px] font-medium text-lm-accent-deep tracking-[0.02em] shadow-xs group-hover:scale-105 transition-transform">
-                      翻开
+                    <span className="shrink-0 lm-action-pill inline-flex items-center gap-0.5 !h-7 !pl-2.5 !pr-1.5 text-[11px] group-hover:scale-[1.03] transition-transform">
+                      <span>翻开</span>
+                      <ChevronRightIcon className="w-3 h-3 text-lm-accent-deep" />
                     </span>
                   </div>
                 </div>
@@ -243,14 +244,15 @@ export function AlbumPage() {
 
                 <div className="absolute inset-x-0 bottom-0 p-4 text-white flex items-end justify-between gap-2.5 pointer-events-none">
                   <div className="min-w-0 flex-1">
-                    <span className="text-[10px] tracking-[0.2em] uppercase text-white/75 font-display">SPONTANEOUS</span>
+                    <span className="text-[10px] tracking-[0.18em] text-white/75">拾光</span>
                     <h3 className="text-base font-bold font-serif-cn truncate mt-0.5">拾光碎片 · 自由瞬间</h3>
                     <p className="text-[11px] text-white/75 truncate mt-0.5">
                       未归入事件的 {standalonePhotos.length} 张照片
                     </p>
                   </div>
-                  <span className="shrink-0 lm-glass-chip px-2.5 py-1 rounded-full text-[11px] font-medium text-lm-accent-deep tracking-[0.02em] shadow-xs group-hover:scale-105 transition-transform">
-                    翻开
+                  <span className="shrink-0 lm-action-pill inline-flex items-center gap-0.5 !h-7 !pl-2.5 !pr-1.5 text-[11px] group-hover:scale-[1.03] transition-transform">
+                    <span>翻开</span>
+                    <ChevronRightIcon className="w-3 h-3 text-lm-accent-deep" />
                   </span>
                 </div>
               </div>

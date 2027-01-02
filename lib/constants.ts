@@ -19,7 +19,7 @@ export const ICONS = [
   { id: 'heart', emoji: '💕', label: '纪念' },
   { id: 'cake', emoji: '🎂', label: '生日' },
   { id: 'gift', emoji: '🎁', label: '礼物' },
-  { id: 'movie', emoji: '🎬', label: '约会' },
+  { id: 'movie', emoji: '🥂', label: '约会' },
 ];
 
 export const ICON_MAP: Record<string, string> = {

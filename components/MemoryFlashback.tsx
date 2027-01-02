@@ -7,7 +7,7 @@ import { fmt, fmtRange, resolveEventIconId } from '../lib/utils';
 import { resolveEventCoverUrls } from '../lib/image';
 import { SafeImage } from './SafeImage';
 import { EventBadge } from './EventBadge';
-import { PinIcon } from './NavIcons';
+import { ChevronRightIcon, PinIcon, RefreshIcon } from './NavIcons';
 
 export function MemoryFlashback({
   startDate,
@@ -27,6 +27,7 @@ export function MemoryFlashback({
 
   // 无「那年今日」命中时，随机抽一条往事放进时光盲盒（只在客户端首次挂载时随机抽，避免 SSR Hydration 报错）
   const [randomEvent, setRandomEvent] = useState<Event | null>(null);
+  const [spinCount, setSpinCount] = useState(0);
 
   useEffect(() => {
     if (onThisDayHits.length > 0 || events.length === 0) {
@@ -119,22 +120,32 @@ export function MemoryFlashback({
               {!activeHit && events.length > 1 && (
                 <button
                   type="button"
-                  onClick={handleShuffle}
+                  onClick={() => {
+                    setSpinCount(c => c + 1);
+                    handleShuffle();
+                  }}
                   title="换一条回忆"
                   aria-label="换一条回忆"
-                  className="lm-glass-chip w-8 h-8 rounded-full flex items-center justify-center text-lm-body/70 hover:text-lm-accent-deep active:scale-90 transition-[color,background-color,border-color,transform]"
+                  className="lm-icon-chip inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lm-accent/40"
                 >
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={1.9} viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
-                  </svg>
+                  <span
+                    className="inline-flex transition-transform duration-500"
+                    style={{
+                      transform: `rotate(${spinCount * 180}deg)`,
+                      transitionTimingFunction: 'var(--lm-ease-spring)',
+                    }}
+                  >
+                    <RefreshIcon className="w-3.5 h-3.5" />
+                  </span>
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => onSelectAndOpen(String(displayEvent.id))}
-                className="lm-glass-chip px-3 py-1.5 rounded-full text-[11px] font-medium text-lm-accent-deep active:scale-95 transition-all"
+                className="lm-action-pill inline-flex items-center gap-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lm-accent/40"
               >
-                重温
+                <span>重温</span>
+                <ChevronRightIcon className="w-3.5 h-3.5 text-lm-accent-deep" />
               </button>
             </div>
           </div>
@@ -147,8 +158,8 @@ export function MemoryFlashback({
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
                   <span aria-hidden className="w-3 h-px bg-lm-accent/70" />
-                  <span className="text-[9.5px] tracking-[0.24em] uppercase text-lm-accent-deep font-display truncate">
-                    NEXT MILESTONE · {fmt(milestone.targetDate)}
+                  <span className="text-[10px] tracking-[0.12em] text-lm-accent-deep font-medium truncate">
+                    下个纪念 · {fmt(milestone.targetDate)}
                   </span>
                 </div>
                 <h3 className="text-sm sm:text-[15px] font-bold text-lm-ink font-serif-cn mt-0.5 truncate">
@@ -173,7 +184,7 @@ export function MemoryFlashback({
             <div className="space-y-1.5">
               <div className="h-1 w-full rounded-full bg-lm-line/55 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-lm-blush via-lm-accent to-lm-accent-deep transition-all duration-700"
+                  className="h-full rounded-full bg-gradient-to-r from-[#F3B5C1] via-lm-accent to-lm-accent-deep transition-[width] duration-700"
                   style={{ width: `${Math.max(4, milestone.progress)}%` }}
                 />
               </div>

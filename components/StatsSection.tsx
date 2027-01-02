@@ -48,10 +48,10 @@ function AnimatedNumber({ value, duration = 900 }: { value: number; duration?: n
    格子之间用上下渐隐的发丝线（比通顶实线轻，也不跟卡片的点线引导抢），
    数字衬线大字，标签沿用卡片里的英文小字眉标。 */
 const CELLS = [
-  { key: 'events', label: 'Events', idx: '01' },
-  { key: 'photos', label: 'Photos', idx: '02' },
-  { key: 'places', label: 'Places', idx: '03' },
-  { key: 'spent', label: 'Spent', idx: '04' },
+  { key: 'events', label: '事件' },
+  { key: 'photos', label: '照片' },
+  { key: 'places', label: '足迹' },
+  { key: 'spent', label: '花费' },
 ];
 
 const CORNERS = [
@@ -91,7 +91,7 @@ export const StatsSection = memo(function StatsSection({
       : <AnimatedNumber value={days} duration={1200} />,
   };
 
-  const labels: Record<string, string> = hasSpent ? {} : { spent: 'Days' };
+  const labels: Record<string, string> = hasSpent ? {} : { spent: '天数' };
 
   return (
     <section className="px-4 lg:px-0 pt-4 pb-1" style={{ animation: 'slideUp 0.5s ease-out 0.2s both' }}>
@@ -99,8 +99,8 @@ export const StatsSection = memo(function StatsSection({
       {/* 眉标：跟卡片里的「— MEMORY」同一套写法，引导线一直拉到右边缘收掉 */}
       <div className="flex items-center gap-2.5">
         <span aria-hidden className="h-px w-5 bg-lm-accent/45" />
-        <span className="text-[9px] leading-none uppercase tracking-[0.26em] text-lm-accent-deep/55 font-display">
-          In numbers
+        <span className="text-[10px] leading-none tracking-[0.18em] text-lm-accent-deep/70">
+          时光统计
         </span>
         <span aria-hidden className="h-px flex-1 bg-gradient-to-r from-lm-line/90 to-transparent" />
       </div>
@@ -137,10 +137,6 @@ export const StatsSection = memo(function StatsSection({
                 />
               )}
 
-              <span className="mb-2 text-[7px] leading-none tracking-[0.3em] text-lm-accent-deep/30 font-display">
-                {cell.idx}
-              </span>
-
               <span
                 className={`font-display text-[26px] leading-none tabular-nums md:text-[34px] ${
                   cell.key === 'spent' && hasSpent ? 'text-lm-accent-deep' : 'text-lm-ink'
@@ -149,7 +145,7 @@ export const StatsSection = memo(function StatsSection({
                 {nodes[cell.key]}
               </span>
 
-              <span className="mt-2 text-[8px] leading-none uppercase tracking-[0.24em] text-lm-body/40">
+              <span className="mt-2 text-[10px] leading-none tracking-[0.16em] text-lm-body/55">
                 {labels[cell.key] ?? cell.label}
               </span>
             </div>
