@@ -4,15 +4,9 @@ import { memo, useRef, useEffect, useMemo, useState } from 'react';
 import { Event } from '../lib/types';
 import { resolveEventIconId, getIcon3dUrl } from '../lib/utils';
 
-/* ── 几何常量 ───────────────────────────────────────────────
-   节点放在固定高度的槽里垂直居中：选中/未选中尺寸变化时，
-   下方文字基线不动，避免点一下整行文字往下跳。
-   图标严格控制在圆珠直径 ~60%（56px 圈 → 32px 图，40px 圈 → 23px 图）
-   并加 overflow-hidden，杜绝宽图（如相机）顶出圆环。
-   ──────────────────────────────────────────────────────── */
-const SLOT_W = 86;
-const SLOT_H = 68;
-const GAP = 22;
+const SLOT_W = 84;
+const SLOT_H = 66;
+const GAP = 20;
 const PAD_TOP = 10;
 const LINE_Y = PAD_TOP + SLOT_H / 2;
 
@@ -45,6 +39,10 @@ export const HorizontalTimeline = memo(function HorizontalTimeline({
   const scrollRef = useRef<HTMLDivElement>(null);
   const outerRef = useRef<HTMLDivElement>(null);
   const [padX, setPadX] = useState(0);
+  const [isDesktop, setIsDesktop] = useState(false);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
   const sorted = useMemo(
     () => [...events].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
     [events]
@@ -53,25 +51,65 @@ export const HorizontalTimeline = memo(function HorizontalTimeline({
   useEffect(() => {
     if (!outerRef.current) return;
     const ro = new ResizeObserver(([entry]) => {
-      setPadX(Math.max(0, Math.floor((entry.contentRect.width - SLOT_W) / 2)));
+      const w = entry.contentRect.width;
+      const desk = typeof window !== 'undefined' ? window.innerWidth >= 768 : w >= 700;
+      setIsDesktop(desk);
+      // Desktop: left-aligned filling the wide bottom bar; Mobile: centered symmetric track
+      setPadX(desk ? 16 : Math.max(0, Math.floor((w - SLOT_W) / 2)));
     });
     ro.observe(outerRef.current);
     return () => ro.disconnect();
   }, []);
 
+  // Track scroll position for subtle edge fade masks
   useEffect(() => {
     const el = scrollRef.current;
-    if (!el || !selectedId || !padX) return;
+    if (!el) return;
+    function updateEdges() {
+      if (!el) return;
+      setCanScrollLeft(el.scrollLeft > 4);
+      setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+    }
+    updateEdges();
+    el.addEventListener('scroll', updateEdges, { passive: true });
+    window.addEventListener('resize', updateEdges, { passive: true });
+    return () => {
+      el.removeEventListener('scroll', updateEdges);
+      window.removeEventListener('resize', updateEdges);
+    };
+  }, [padX, isDesktop, sorted.length]);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || !selectedId) return;
     const node = el.querySelector<HTMLElement>(`[data-event-id="${selectedId}"]`);
     if (!node) return;
-    const target = node.offsetLeft - (el.clientWidth - node.offsetWidth) / 2;
-    el.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
-  }, [selectedId, padX]);
+    if (isDesktop) {
+      // Desktop: gently scroll into view only if partially out of bounds
+      const left = node.offsetLeft - 24;
+      const right = node.offsetLeft + node.offsetWidth + 24;
+      if (left < el.scrollLeft) {
+        el.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+      } else if (right > el.scrollLeft + el.clientWidth) {
+        el.scrollTo({ left: Math.max(0, right - el.clientWidth), behavior: 'smooth' });
+      }
+    } else if (padX) {
+      const target = node.offsetLeft - (el.clientWidth - node.offsetWidth) / 2;
+      el.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+    }
+  }, [selectedId, padX, isDesktop]);
 
-  // Interleave centered year pill dividers when crossing a year boundary
-  type TimelineItem = { kind: 'event'; event: Event } | { kind: 'year'; year: string };
+  type TimelineItem =
+    | { kind: 'void' }
+    | { kind: 'event'; event: Event }
+    | { kind: 'year'; year: string };
+
   const items: TimelineItem[] = useMemo(() => {
     const result: TimelineItem[] = [];
+    // Mobile: add a soft void placeholder node on the left for visual symmetry around the latest event
+    if (!isDesktop) {
+      result.push({ kind: 'void' });
+    }
     let lastYear = '';
     for (const ev of sorted) {
       const y = getYear(ev.date);
@@ -82,7 +120,7 @@ export const HorizontalTimeline = memo(function HorizontalTimeline({
       result.push({ kind: 'event', event: ev });
     }
     return result;
-  }, [sorted]);
+  }, [sorted, isDesktop]);
 
   const setScrollRef = (el: HTMLDivElement | null) => {
     (scrollRef as React.MutableRefObject<HTMLDivElement | null>).current = el;
@@ -92,14 +130,29 @@ export const HorizontalTimeline = memo(function HorizontalTimeline({
   const lineLeft = padX + SLOT_W / 2;
   const lineWidth = Math.max(0, (items.length - 1) * (SLOT_W + GAP));
 
+  const maskImage =
+    canScrollLeft && canScrollRight
+      ? 'linear-gradient(to right, transparent 0%, #000 32px, #000 calc(100% - 40px), transparent 100%)'
+      : canScrollRight
+      ? 'linear-gradient(to right, #000 0%, #000 calc(100% - 44px), transparent 100%)'
+      : canScrollLeft
+      ? 'linear-gradient(to right, transparent 0%, #000 36px, #000 100%)'
+      : undefined;
+
   return (
     <div ref={outerRef} className="w-full relative overflow-hidden">
       <div
         ref={setScrollRef}
         className="flex items-start overflow-x-auto overscroll-x-contain no-scrollbar pt-[10px] pb-1 relative"
-        style={{ gap: `${GAP}px`, paddingLeft: `${padX}px`, paddingRight: `${padX}px` }}
+        style={{
+          gap: `${GAP}px`,
+          paddingLeft: `${padX}px`,
+          paddingRight: `${isDesktop ? 28 : padX}px`,
+          maskImage,
+          WebkitMaskImage: maskImage,
+        }}
       >
-        {/* Continuous soft hairline behind nodes */}
+        {/* Continuous soft hairline behind orbs */}
         {items.length > 1 && (
           <div
             aria-hidden
@@ -111,12 +164,37 @@ export const HorizontalTimeline = memo(function HorizontalTimeline({
               height: '1px',
               transform: 'translateY(-0.5px)',
               background:
-                'linear-gradient(to right, rgba(173,124,87,0.12), rgba(173,124,87,0.36) 10%, rgba(173,124,87,0.36) 90%, rgba(173,124,87,0.12))',
+                'linear-gradient(to right, rgba(173,124,87,0.16), rgba(173,124,87,0.38) 12%, rgba(173,124,87,0.38) 88%, rgba(173,124,87,0.16))',
             }}
           />
         )}
 
         {items.map((item, i) => {
+          if (item.kind === 'void') {
+            return (
+              <div
+                key="void-start"
+                aria-hidden
+                className="shrink-0 relative z-10 flex flex-col items-center opacity-70"
+                style={{ width: `${SLOT_W}px` }}
+              >
+                <div className="flex items-center justify-center" style={{ height: `${SLOT_H}px` }}>
+                  <div
+                    className="w-[36px] h-[36px] rounded-full flex items-center justify-center border border-dashed border-lm-accent/45"
+                    style={{
+                      background: 'rgba(255,255,255,0.34)',
+                      backdropFilter: 'blur(10px)',
+                      WebkitBackdropFilter: 'blur(10px)',
+                    }}
+                  >
+                    <span className="text-[13px] text-lm-accent-deep/70 leading-none select-none">✦</span>
+                  </div>
+                </div>
+                <span className="mt-1 text-[10px] text-[#7A6659]/80 leading-tight">未完待续</span>
+              </div>
+            );
+          }
+
           if (item.kind === 'year') {
             return (
               <div
@@ -125,7 +203,7 @@ export const HorizontalTimeline = memo(function HorizontalTimeline({
                 style={{ width: `${SLOT_W}px`, height: `${SLOT_H}px` }}
               >
                 <span
-                  className="px-2.5 py-1 rounded-full bg-white/88 border border-lm-border text-[10px] font-semibold tracking-[0.08em] text-lm-accent-deep tabular-nums shadow-[0_2px_8px_-4px_rgba(61,40,28,0.18)]"
+                  className="px-2.5 py-1 rounded-full bg-white/62 backdrop-blur-md border border-white/80 text-[10.5px] font-semibold tracking-[0.08em] text-[#7A543E] tabular-nums shadow-[0_2px_8px_-4px_rgba(61,40,28,0.18)]"
                   style={{ fontFamily: 'var(--lm-font-display)' }}
                 >
                   {item.year}
@@ -149,27 +227,30 @@ export const HorizontalTimeline = memo(function HorizontalTimeline({
               style={{ width: `${SLOT_W}px` }}
             >
               <div className="flex items-center justify-center relative" style={{ height: `${SLOT_H}px` }}>
+                {isSelected && (
+                  <span
+                    aria-hidden
+                    className="absolute rounded-full pointer-events-none"
+                    style={{
+                      width: `${NODE_ACTIVE + 12}px`,
+                      height: `${NODE_ACTIVE + 12}px`,
+                      background: 'radial-gradient(circle, rgba(225,138,156,0.28) 0%, rgba(225,138,156,0) 70%)',
+                      animation: 'lm-breathe 3.2s ease-in-out infinite',
+                    }}
+                  />
+                )}
                 <div
-                  className="rounded-full flex items-center justify-center relative overflow-hidden cursor-pointer group-hover:scale-[1.06]"
+                  className={`${isSelected ? 'lm-glass-orb-active' : 'lm-glass-orb'} rounded-full flex items-center justify-center relative overflow-hidden cursor-pointer group-hover:scale-[1.06]`}
                   style={{
                     width: `${size}px`,
                     height: `${size}px`,
-                    background: isSelected
-                      ? 'linear-gradient(145deg, #FFFFFF 0%, #FAF3EC 100%)'
-                      : 'rgba(255,253,250,0.84)',
-                    border: isSelected
-                      ? '1.5px solid rgba(225,138,156,0.68)'
-                      : '1px solid rgba(173,124,87,0.20)',
-                    boxShadow: isSelected
-                      ? 'inset 0 1px 0 #FFFFFF, 0 8px 18px -6px rgba(212,118,138,0.44), 0 2px 6px rgba(44,36,32,0.08)'
-                      : 'inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 6px -2px rgba(61,40,28,0.12)',
                     transition: `width 280ms ${EASE}, height 280ms ${EASE}, box-shadow 260ms ease, transform 200ms ${EASE}`,
                   }}
                 >
                   <img
                     src={getIcon3dUrl(resolveEventIconId(ev.icon, ev.title))}
                     alt=""
-                    className="object-contain select-none drop-shadow-[0_2px_4px_rgba(44,36,32,0.18)]"
+                    className="object-contain select-none drop-shadow-[0_2px_5px_rgba(44,36,32,0.20)]"
                     style={{
                       width: `${imgSize}px`,
                       height: `${imgSize}px`,
@@ -181,11 +262,11 @@ export const HorizontalTimeline = memo(function HorizontalTimeline({
               </div>
 
               <span
-                className="mt-1 truncate text-center leading-tight max-w-[82px]"
+                className="mt-1 truncate text-center leading-tight max-w-[80px]"
                 style={{
                   fontSize: '11px',
                   fontWeight: isSelected ? 600 : 500,
-                  color: isSelected ? '#241B16' : 'rgba(92,61,42,0.66)',
+                  color: isSelected ? '#241B16' : '#5C4436',
                   transition: `color 240ms ${EASE}`,
                 }}
               >
@@ -195,8 +276,8 @@ export const HorizontalTimeline = memo(function HorizontalTimeline({
                 className="leading-tight tabular-nums mt-[2px]"
                 style={{
                   fontSize: '10px',
-                  fontWeight: isSelected ? 600 : 400,
-                  color: isSelected ? '#C86A7E' : 'rgba(140,126,116,0.78)',
+                  fontWeight: isSelected ? 600 : 500,
+                  color: isSelected ? '#C25B72' : '#735E52',
                   transition: `color 240ms ${EASE}`,
                 }}
               >

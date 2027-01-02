@@ -6,7 +6,7 @@ import { getIcon3dUrl, resolveEventIconId } from '../lib/utils';
 import { resolveEventCoverUrls } from '../lib/image';
 import { getMoodPalette } from '../lib/mood-palette';
 import { SafeImage } from './SafeImage';
-import { CameraIcon } from './NavIcons';
+import { CameraIcon, ChevronRightIcon } from './NavIcons';
 
 function mod(n: number, m: number) {
   return m <= 0 ? 0 : ((n % m) + m) % m;
@@ -19,10 +19,9 @@ function formatStamp(d: string) {
 }
 
 /* 可拖甩拍立得叠卡主舞台（一横一竖双叠卡之「横」）：
-   - 全程 GPU transform/opacity，拖拽不叠多层 backdrop-filter
-   - 顶层拖拽时，中层卡片随进度平滑放大回正
-   - 轻点（移动 < 8px）直接展开 EventDetail 抽屉
-   - 统一左上角主光源三层阴影 */
+   - 顶部和纸胶带是独立按钮：点击直接切换下一个事件（重点方便桌面端鼠标操作）
+   - 照片区与卡片空白处只负责左右拖甩翻页，不再单击误触打开详情
+   - 仅右下角「轻点展开 ›」小胶囊打开 EventDetail 抽屉 */
 export function PolaroidDeck({
   events,
   photos,
@@ -63,7 +62,7 @@ export function PolaroidDeck({
   const [dragX, setDragX] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [flyDir, setFlyDir] = useState<number | null>(null);
-  const startRef = useRef<{ x: number; t: number } | null>(null);
+  const startRef = useRef<{ x: number; y: number; t: number } | null>(null);
   const busyRef = useRef(false);
 
   if (sorted.length === 0) return null;
@@ -86,44 +85,54 @@ export function PolaroidDeck({
 
   function handlePointerDown(e: React.PointerEvent<HTMLDivElement>) {
     if (busyRef.current) return;
-    // Ignore button clicks inside the card (e.g. add photo)
+    // Ignore clicks on buttons (washi tape next, expand pill, add photo)
     if ((e.target as HTMLElement).closest('button')) return;
-    startRef.current = { x: e.clientX, t: performance.now() };
-    setIsDragging(true);
+    startRef.current = { x: e.clientX, y: e.clientY, t: performance.now() };
+    setIsDragging(false);
     setDragX(0);
-    e.currentTarget.setPointerCapture(e.pointerId);
   }
 
   function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
-    if (!isDragging || !startRef.current) return;
-    setDragX(e.clientX - startRef.current.x);
+    if (!startRef.current) return;
+    const dx = e.clientX - startRef.current.x;
+    const dy = e.clientY - startRef.current.y;
+    if (!isDragging) {
+      // Wait for clear horizontal intent before capturing drag
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+        startRef.current = null;
+        return;
+      }
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+        setIsDragging(true);
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
+      } else {
+        return;
+      }
+    }
+    setDragX(dx);
   }
 
   function handlePointerEnd() {
     if (!startRef.current) return;
     const elapsed = Math.max(16, performance.now() - startRef.current.t);
-    const velocity = Math.abs(dragX) / elapsed; // px/ms
+    const velocity = Math.abs(dragX) / elapsed;
     const dx = dragX;
     startRef.current = null;
     setIsDragging(false);
 
-    if (Math.abs(dx) < 8) {
-      setDragX(0);
-      onOpenDetail(String(sorted[currentIdx].id));
-    } else if (sorted.length > 1 && (Math.abs(dx) > 68 || velocity > 0.45)) {
+    if (sorted.length > 1 && (Math.abs(dx) > 64 || velocity > 0.45)) {
       triggerFlip(dx < 0 ? -1 : 1);
     } else {
       setDragX(0);
     }
   }
 
-  // Render up to 3 stacked cards (back -> mid -> top)
   const stackOffsets = sorted.length >= 3 ? [2, 1, 0] : sorted.length === 2 ? [1, 0] : [0];
 
   return (
-    <div className="relative w-full max-w-[360px] md:max-w-[410px] lg:max-w-[436px] mx-auto select-none">
+    <div className="relative w-full max-w-[356px] md:max-w-[408px] lg:max-w-[452px] mx-auto select-none">
       <div
-        className="relative h-[338px] md:h-[396px] lg:h-[420px]"
+        className="relative h-[clamp(278px,43dvh,350px)] md:h-[396px] lg:h-[432px]"
         style={{ touchAction: 'pan-y' }}
       >
         {stackOffsets.map(offset => {
@@ -137,7 +146,6 @@ export function PolaroidDeck({
           const stamp = formatStamp(ev.date);
           const frameNo = sorted.length - idx;
 
-          // Dynamic drag-coupled transforms (back cards lift as top card moves away)
           let transform = '';
           let opacity = 1;
           let transition = 'transform 400ms cubic-bezier(0.32, 1.32, 0.56, 1), opacity 260ms ease';
@@ -157,20 +165,20 @@ export function PolaroidDeck({
             }
           } else if (offset === 1) {
             const p = flyDir !== null ? 1 : progress;
-            const tx = 10 * (1 - p);
-            const ty = 8 * (1 - p);
-            const rot = 3.5 * (1 - p) - 1.2 * p;
+            const tx = 13 * (1 - p);
+            const ty = 10 * (1 - p);
+            const rot = 4.2 * (1 - p) - 1.2 * p;
             const sc = 0.95 + 0.05 * p;
             transform = `translate3d(${tx}px, ${ty}px, 0) rotate(${rot}deg) scale(${sc})`;
-            opacity = 0.86 + 0.14 * p;
+            opacity = 0.88 + 0.12 * p;
           } else {
             const p = flyDir !== null ? 1 : progress;
-            const tx = -8 + 18 * p;
-            const ty = 14 - 6 * p;
-            const rot = -4.2 + 7.7 * p;
+            const tx = -11 + 24 * p;
+            const ty = 16 - 6 * p;
+            const rot = -4.8 + 9 * p;
             const sc = 0.90 + 0.05 * p;
             transform = `translate3d(${tx}px, ${ty}px, 0) rotate(${rot}deg) scale(${sc})`;
-            opacity = 0.54 + 0.32 * p;
+            opacity = 0.56 + 0.32 * p;
           }
 
           return (
@@ -180,7 +188,7 @@ export function PolaroidDeck({
               onPointerMove={isTop ? handlePointerMove : undefined}
               onPointerUp={isTop ? handlePointerEnd : undefined}
               onPointerCancel={isTop ? handlePointerEnd : undefined}
-              className={`lm-polaroid-card absolute inset-x-1.5 top-2 bottom-1 flex flex-col ${
+              className={`lm-polaroid-card absolute inset-x-1.5 top-3 bottom-1 flex flex-col ${
                 isTop ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : 'pointer-events-none'
               }`}
               style={{
@@ -191,8 +199,23 @@ export function PolaroidDeck({
                 transformOrigin: '50% 82%',
               }}
             >
-              {/* Jagged translucent washi tape */}
-              <span aria-hidden className="lm-washi-tape" />
+              {/* Top washi tape: clickable next-event trigger (especially handy on desktop) */}
+              {isTop && sorted.length > 1 ? (
+                <button
+                  type="button"
+                  onClick={e => {
+                    e.stopPropagation();
+                    triggerFlip(-1);
+                  }}
+                  aria-label="切换下一个事件"
+                  title="点击切换下一张"
+                  className="lm-washi-btn absolute -top-[18px] left-1/2 -translate-x-1/2 w-[104px] h-[36px] z-20 cursor-pointer bg-transparent border-0 p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E18A9C]/55 rounded-md"
+                >
+                  <span aria-hidden className="lm-washi-tape !top-[6px]" />
+                </button>
+              ) : (
+                <span aria-hidden className="lm-washi-tape" />
+              )}
 
               {/* Recessed photo well */}
               <div className="lm-photo-well relative flex-1 min-h-0 w-full">
@@ -202,7 +225,7 @@ export function PolaroidDeck({
                     fallbackSrc={fallbackSrc}
                     alt={ev.title || '回忆照片'}
                     fill
-                    sizes="(max-width: 767px) 88vw, 440px"
+                    sizes="(max-width: 767px) 88vw, 460px"
                     className="object-cover"
                     draggable={false}
                     priority={isTop}
@@ -225,7 +248,7 @@ export function PolaroidDeck({
                           e.stopPropagation();
                           onAddPhoto();
                         }}
-                        className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/85 border border-lm-border text-[11px] text-lm-body shadow-xs"
+                        className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/85 border border-lm-border text-[11px] text-lm-body shadow-xs cursor-pointer"
                       >
                         <CameraIcon className="w-3 h-3" />
                         <span>添张照片</span>
@@ -234,31 +257,40 @@ export function PolaroidDeck({
                   </div>
                 )}
 
-                {/* Subtle bottom scrim for readable chip */}
                 {thumbSrc && (
                   <div
                     aria-hidden
-                    className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/38 to-transparent pointer-events-none"
+                    className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/32 to-transparent pointer-events-none"
                   />
                 )}
 
-                <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-black/28 backdrop-blur-sm text-white text-[10px] font-mono tracking-wider tabular-nums">
+                <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-black/30 backdrop-blur-sm text-white text-[10px] font-mono tracking-wider tabular-nums">
                   NO.{String(frameNo).padStart(2, '0')}
                 </span>
                 {(ev.location || evPhotos.length > 0) && (
-                  <span className="absolute top-2.5 right-2.5 max-w-[58%] truncate px-2 py-0.5 rounded-full bg-black/28 backdrop-blur-sm text-white text-[10px] tabular-nums">
+                  <span className="absolute top-2.5 right-2.5 max-w-[58%] truncate px-2 py-0.5 rounded-full bg-black/30 backdrop-blur-sm text-white text-[10px] tabular-nums">
                     {[ev.location, evPhotos.length > 0 ? `${evPhotos.length} 张` : ''].filter(Boolean).join(' · ')}
                   </span>
                 )}
-                {isTop && thumbSrc && (
-                  <span className="absolute bottom-2 right-2.5 text-[10px] text-white/90 drop-shadow">
-                    轻点展开 ›
-                  </span>
+
+                {/* Only explicit bottom-right button opens EventDetail (prevents accidental scroll taps) */}
+                {isTop && (
+                  <button
+                    type="button"
+                    onClick={e => {
+                      e.stopPropagation();
+                      onOpenDetail(String(ev.id));
+                    }}
+                    className="lm-expand-pill absolute bottom-2 right-2.5 inline-flex items-center gap-0.5 text-[10.5px] font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E18A9C]/55"
+                  >
+                    <span>轻点展开</span>
+                    <ChevronRightIcon className="w-3 h-3" />
+                  </button>
                 )}
               </div>
 
               {/* Bottom caption row */}
-              <div className="pt-3 px-0.5 flex items-center justify-between gap-2.5 shrink-0">
+              <div className="pt-2.5 px-0.5 flex items-center justify-between gap-2.5 shrink-0">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <img
@@ -267,24 +299,24 @@ export function PolaroidDeck({
                       className="w-5 h-5 object-contain shrink-0 drop-shadow-[0_1px_2px_rgba(44,36,32,0.16)]"
                       draggable={false}
                     />
-                    <h3 className="text-[18px] md:text-[20px] font-bold text-lm-ink-strong truncate font-serif-cn leading-tight">
+                    <h3 className="text-[17px] md:text-[19px] font-bold text-lm-ink-strong truncate font-serif-cn leading-tight">
                       {ev.title || '未命名回忆'}
                     </h3>
                   </div>
                   {ev.desc ? (
-                    <p className="text-[11px] md:text-[11.5px] text-lm-body/74 truncate mt-0.5">
+                    <p className="text-[11px] md:text-[11.5px] text-[#5C4436] truncate mt-0.5">
                       {ev.desc}
                     </p>
                   ) : (
-                    <p className="text-[10.5px] text-lm-muted/75 mt-0.5">
-                      {ev.location || '点开查看完整回忆'}
+                    <p className="text-[10.5px] text-[#6B584C] mt-0.5">
+                      {ev.location || '点右下角展开回忆'}
                     </p>
                   )}
                 </div>
 
                 {/* Circular editorial postmark stamp */}
                 <div aria-hidden className="lm-postmark shrink-0">
-                  <span className="text-[8px] opacity-80 tabular-nums">{stamp.year}</span>
+                  <span className="text-[8px] opacity-85 tabular-nums">{stamp.year}</span>
                   <span className="text-[10px] font-bold tabular-nums">{stamp.md}</span>
                 </div>
               </div>

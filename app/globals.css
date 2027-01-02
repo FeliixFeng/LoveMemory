@@ -537,26 +537,92 @@ body {
 
 .lm-washi-tape {
   position: absolute;
-  top: -11px;
+  top: -12px;
   left: 50%;
-  width: 78px;
-  height: 22px;
+  width: 82px;
+  height: 24px;
   transform: translateX(-50%) rotate(-2.5deg);
   background: linear-gradient(
     90deg,
-    rgba(246,225,214,0.82) 0%,
-    rgba(250,236,228,0.90) 50%,
-    rgba(244,220,208,0.82) 100%
+    rgba(246,225,214,0.88) 0%,
+    rgba(250,236,228,0.95) 50%,
+    rgba(244,220,208,0.88) 100%
   );
-  border-top: 1px solid rgba(255,255,255,0.65);
-  border-bottom: 1px solid rgba(173,124,87,0.10);
-  box-shadow: 0 2px 6px -2px rgba(61,40,28,0.16);
+  border-top: 1px solid rgba(255,255,255,0.72);
+  border-bottom: 1px solid rgba(173,124,87,0.14);
+  box-shadow: 0 3px 8px -3px rgba(61,40,28,0.20);
   clip-path: polygon(
     0% 8%, 3% 0%, 6% 10%, 9% 2%, 91% 2%, 94% 10%, 97% 0%, 100% 8%,
     100% 92%, 97% 100%, 94% 90%, 91% 98%, 9% 98%, 6% 90%, 3% 100%, 0% 92%
   );
   pointer-events: none;
   z-index: 2;
+  transition: transform 220ms var(--lm-ease-spring), filter 180ms ease;
+}
+
+.lm-washi-btn:hover .lm-washi-tape {
+  transform: translateX(-50%) rotate(-1deg) translateY(-2px) scale(1.04);
+  filter: brightness(1.03);
+}
+.lm-washi-btn:active .lm-washi-tape {
+  transform: translateX(-50%) rotate(-2deg) scale(0.94);
+}
+
+.lm-expand-pill {
+  height: 26px;
+  padding: 0 10px 0 11px;
+  border-radius: 9999px;
+  background: rgba(255,253,250,0.78);
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  border: 1px solid rgba(255,255,255,0.86);
+  color: #3D281C;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.95),
+    0 3px 10px -4px rgba(44,36,32,0.24);
+  transition: transform 200ms var(--lm-ease-spring), background-color 180ms ease, box-shadow 180ms ease;
+}
+.lm-expand-pill:hover {
+  background: rgba(255,253,250,0.94);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 5px 14px -4px rgba(44,36,32,0.28);
+}
+.lm-expand-pill:active {
+  transform: scale(0.93);
+}
+
+/* 浅底半透明磨砂玻璃时间轴圆珠 */
+.lm-glass-orb {
+  background: linear-gradient(
+    145deg,
+    rgba(255,255,255,0.62) 0%,
+    rgba(252,247,242,0.34) 100%
+  );
+  backdrop-filter: blur(14px) saturate(1.45);
+  -webkit-backdrop-filter: blur(14px) saturate(1.45);
+  border: 1px solid rgba(255,255,255,0.78);
+  box-shadow:
+    inset 0 1.2px 0 rgba(255,255,255,0.92),
+    inset 0 -1px 2px rgba(173,124,87,0.08),
+    0 4px 12px -4px rgba(61,40,28,0.14);
+}
+
+.lm-glass-orb-active {
+  background: linear-gradient(
+    145deg,
+    rgba(255,255,255,0.76) 0%,
+    rgba(253,240,244,0.52) 100%
+  );
+  backdrop-filter: blur(16px) saturate(1.55);
+  -webkit-backdrop-filter: blur(16px) saturate(1.55);
+  border: 1.5px solid rgba(225,138,156,0.72);
+  box-shadow:
+    inset 0 1.4px 0 #FFFFFF,
+    inset 0 -1px 2px rgba(212,118,138,0.12),
+    0 10px 22px -6px rgba(212,118,138,0.40),
+    0 2px 6px rgba(44,36,32,0.08);
 }
 
 .lm-postmark {

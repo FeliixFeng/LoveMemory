@@ -27,6 +27,13 @@ const FALLBACK_QUOTES = [
   '世界再大，刚好遇见你',
 ];
 
+function shortenTicketLabel(label: string) {
+  return label
+    .replace(/^在一起第\s*/, '')
+    .replace(/^距离\s*/, '')
+    .trim();
+}
+
 /* 数字滚动。起始值只在动画结束时更新，防止 StrictMode 双跑卡在 0。 */
 function useAnimatedNum(target: number, duration = 900) {
   const [val, setVal] = useState(0);
@@ -83,7 +90,8 @@ export function LoveMemoryClient() {
   const [eventSaving, setEventSaving] = useState(false);
   const [eventSavingLabel, setEventSavingLabel] = useState('');
   const [quoteIdx, setQuoteIdx] = useState(0);
-  const [ticketIdx, setTicketIdx] = useState(0);
+  // Start on the 2nd ticket when multiple exist so mobile top sticker doesn't repeat the bottom milestone deck
+  const [ticketIdx, setTicketIdx] = useState(1);
 
   const quoteList = useMemo(() => {
     const custom = (data.loveQuotes || []).map(q => q.content?.trim()).filter(Boolean) as string[];
@@ -95,7 +103,7 @@ export function LoveMemoryClient() {
     [data.startDate, data.countdowns]
   );
 
-  const activeTicket = tickets[ticketIdx % tickets.length];
+  const activeTicket = tickets[tickets.length > 1 ? ticketIdx % tickets.length : 0];
 
   const placeCount = useMemo(
     () => collectPlaces(data.events || []).length,
@@ -138,7 +146,6 @@ export function LoveMemoryClient() {
     return () => container.removeEventListener('wheel', handleWheel);
   }, [data.events]);
 
-  // Set initial selected event
   useEffect(() => {
     if (data.events.length > 0 && !events.selectedEventId) {
       events.setSelectedEventId(String(data.events[0].id));
@@ -174,7 +181,7 @@ export function LoveMemoryClient() {
         <div className="lm-card rounded-2xl p-6 text-center">
           <span aria-hidden className="w-8 h-px mx-auto mb-3 block bg-lm-accent/40" />
           <p className="text-sm text-lm-ink mb-1 font-bold">加载失败</p>
-          <p className="text-xs text-lm-body/50 mb-4">网络连接似乎有问题</p>
+          <p className="text-xs text-[#6B584C] mb-4">网络连接似乎有问题</p>
           <button
             onClick={() => loadData()}
             className="px-5 py-2 bg-lm-accent-deep text-white rounded-xl text-sm font-medium active:scale-95 transition-transform"
@@ -194,74 +201,91 @@ export function LoveMemoryClient() {
 
       <main
         ref={homeStageRef}
-        className="relative z-10 max-w-lg md:max-w-3xl lg:max-w-6xl mx-auto px-4 md:px-8 pt-16 md:pt-20 pb-[calc(5.6rem_+_env(safe-area-inset-bottom))] md:pb-6 min-h-[100dvh] flex flex-col justify-between gap-3 md:gap-4"
+        className="relative z-10 max-w-lg md:max-w-3xl lg:max-w-5xl mx-auto px-4 md:px-6 lg:px-8 pt-[max(0.85rem,env(safe-area-inset-top))] md:pt-[76px] pb-[calc(5.2rem_+_env(safe-area-inset-bottom))] md:pb-6 min-h-[100dvh] flex flex-col justify-between gap-2 md:gap-4"
       >
-        {/* Main stage: Mobile single-column stack / Desktop 2-column editorial spread */}
-        <div className="flex-1 flex flex-col lg:grid lg:grid-cols-12 lg:items-center gap-3 md:gap-5 lg:gap-8 min-h-0">
+        {/* Main stage: Mobile single-column stack / Desktop centered 2-column spread */}
+        <div className="flex-1 flex flex-col justify-center lg:grid lg:grid-cols-12 lg:items-center gap-2.5 md:gap-4 lg:gap-10 min-h-0">
           {/* Header / Left Column */}
-          <section className="lg:col-span-5 flex flex-col justify-center gap-3 md:gap-4">
-            <div className="flex items-start justify-between gap-3">
+          <section className="lg:col-span-5 flex flex-col justify-center gap-2 lg:gap-4">
+            <div className="flex items-center justify-between gap-3">
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-medium tracking-[0.14em] text-lm-muted truncate">
+                {/* Mobile hides redundant title (Home has no NavBar, pure editorial look); Desktop shows brand label */}
+                <p className="hidden md:block text-[11.5px] font-medium tracking-[0.16em] text-[#6B5344] truncate mb-1">
                   珍藏回忆{namesLabel ? ` · ${namesLabel}` : ''}
                 </p>
-                <div className="flex items-baseline gap-1.5 mt-0.5 leading-none">
-                  <span className="text-[46px] md:text-[58px] lg:text-[66px] font-bold tracking-tight text-lm-ink-strong tabular-nums font-display">
+                <div className="flex items-baseline gap-1.5 leading-none">
+                  <span className="text-[42px] md:text-[56px] lg:text-[70px] font-bold tracking-tight text-lm-ink-strong tabular-nums font-display">
                     {animDays}
                   </span>
-                  <span className="text-[15px] md:text-[17px] font-medium text-lm-body/75">天</span>
+                  <span className="text-[15px] md:text-[17px] font-medium text-[#5C3D2A]">天</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setQuoteIdx(i => (i + 1) % quoteList.length)}
-                  className="mt-1.5 text-left text-[12px] md:text-[13px] text-lm-body/72 hover:text-lm-ink transition-colors max-w-[260px] lg:max-w-[340px] truncate block"
+                  className="mt-1 md:mt-2 text-left text-[12px] md:text-[13.5px] text-[#5C4436] hover:text-lm-ink-strong transition-colors max-w-[240px] lg:max-w-[340px] truncate block cursor-pointer"
                   title="点击切换一句"
                 >
                   — {currentQuote}
                 </button>
               </div>
 
-              {/* Right tilted countdown ticket sticker */}
+              {/* Mobile & Tablet only: Right tilted countdown ticket sticker (shows different countdown when multiple exist) */}
               {activeTicket && (
                 <button
                   type="button"
                   onClick={() => setTicketIdx(i => (i + 1) % tickets.length)}
-                  className="lm-ticket-sticker shrink-0 px-3 py-2 text-center min-w-[76px] md:min-w-[84px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E18A9C]/50"
+                  className="lg:hidden lm-ticket-sticker shrink-0 px-3 py-1.5 text-center min-w-[82px] max-w-[116px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E18A9C]/50 cursor-pointer"
                   title={tickets.length > 1 ? '轻点切换倒计时' : undefined}
                 >
-                  <span className="block text-[10px] text-lm-body/70 truncate max-w-[72px] leading-tight">
-                    {activeTicket.label}
+                  <span className="block text-[10px] font-medium text-[#5C4436] whitespace-nowrap leading-tight">
+                    {shortenTicketLabel(activeTicket.label)}
                   </span>
                   <span
-                    className="block text-[21px] md:text-[23px] font-bold tabular-nums font-display leading-tight mt-0.5"
+                    className="block text-[20px] font-bold tabular-nums font-display leading-tight mt-0.5"
                     style={{ color: activeTicket.accent }}
                   >
                     {activeTicket.daysLeft === 0 ? '今天' : activeTicket.daysLeft}
                   </span>
                   {activeTicket.daysLeft !== 0 && (
-                    <span className="block text-[10px] text-lm-muted leading-none">天后</span>
+                    <span className="block text-[10px] text-[#6B584C] leading-none">天后</span>
                   )}
                 </button>
               )}
             </div>
 
-            {/* Desktop only: Milestone ticket deck + Encounter button + compact stats stay in left column */}
-            <div className="hidden lg:flex items-center gap-3 pt-2">
+            {/* Desktop hairline divider */}
+            <div aria-hidden className="hidden lg:block w-14 h-px bg-lm-accent/45" />
+
+            {/* Desktop only: Milestone ticket deck + Encounter button */}
+            <div className="hidden lg:flex items-center gap-3.5 max-w-[390px]">
               <MilestoneTicketDeck startDate={data.startDate} countdowns={data.countdowns || []} />
               <EncounterButton onTrigger={handleEncounter} disabled={data.events.length === 0} />
             </div>
 
-            <div className="hidden lg:flex items-center gap-2 text-[12px] text-lm-muted/90 tabular-nums pt-1">
-              <span>{data.events.length} 回忆</span>
-              <span aria-hidden className="opacity-40">·</span>
-              <span>{data.photos.length} 照片</span>
-              <span aria-hidden className="opacity-40">·</span>
-              <span>{placeCount} 城市</span>
+            {/* Desktop only: Compact 3-cell editorial stat plaque */}
+            <div className="hidden lg:grid grid-cols-3 gap-2 max-w-[390px] pt-1">
+              {[
+                { val: data.events.length, label: '段回忆' },
+                { val: data.photos.length, label: '张照片' },
+                { val: placeCount, label: '座城市' },
+              ].map(item => (
+                <div
+                  key={item.label}
+                  className="rounded-xl px-3 py-2.5 bg-white/46 backdrop-blur-md border border-white/75 shadow-[0_2px_10px_-6px_rgba(61,40,28,0.12)]"
+                >
+                  <span className="block text-[22px] font-bold text-lm-ink-strong tabular-nums font-display leading-none">
+                    {item.val}
+                  </span>
+                  <span className="block text-[10.5px] font-medium text-[#6B5344] mt-1 leading-none">
+                    {item.label}
+                  </span>
+                </div>
+              ))}
             </div>
           </section>
 
           {/* Center / Right Column: Polaroid Deck */}
-          <section className="lg:col-span-7 flex flex-col items-center justify-center py-1">
+          <section className="lg:col-span-7 flex flex-col items-center justify-center py-0.5 lg:py-0">
             {data.events.length > 0 ? (
               <PolaroidDeck
                 events={data.events}
@@ -280,7 +304,7 @@ export function LoveMemoryClient() {
         </div>
 
         {/* Bottom Area: Synced Horizontal Timeline + Mobile/Tablet Action Row & Stats */}
-        <section className="flex flex-col gap-2.5 md:gap-3 shrink-0">
+        <section className="flex flex-col gap-2 md:gap-3 shrink-0">
           {data.events.length > 0 && (
             <HorizontalTimeline
               events={data.events}
@@ -296,8 +320,8 @@ export function LoveMemoryClient() {
             <EncounterButton onTrigger={handleEncounter} disabled={data.events.length === 0} />
           </div>
 
-          {/* Mobile & Tablet: Compact 1-row summary stats */}
-          <p className="lg:hidden text-center text-[11px] text-lm-muted/85 tabular-nums tracking-[0.04em]">
+          {/* Mobile & Tablet: Compact 1-row summary stats with stronger contrast */}
+          <p className="lg:hidden text-center text-[11px] font-medium text-[#6B5344] tabular-nums tracking-[0.04em]">
             {data.events.length} 回忆
             <span aria-hidden className="mx-1.5 opacity-45">·</span>
             {data.photos.length} 照片

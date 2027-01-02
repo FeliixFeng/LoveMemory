@@ -34,7 +34,7 @@ export function NavBar({ isAuthenticated, onSettings, onPin, onAdd, coupleNames 
   }, []);
 
   return (
-    <nav className={`lm-glass-bar-top fixed top-0 left-0 right-0 z-40 transition-transform duration-300 ease-out ${hidden ? '-translate-y-full md:translate-y-0' : ''}`}>
+    <nav className={`lm-glass-bar-top fixed top-0 left-0 right-0 z-40 transition-transform duration-300 ease-out ${pathname === '/' ? 'hidden md:block' : ''} ${hidden ? '-translate-y-full md:translate-y-0' : ''}`}>
       <div className="max-w-lg md:max-w-3xl lg:max-w-6xl mx-auto flex items-center px-4 py-2.5">
         {/* Desktop: logo + links (left-aligned) */}
         <div className="hidden md:flex items-center gap-2 min-w-0">

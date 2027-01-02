@@ -52,8 +52,8 @@ export function AmbientBackdrop({
       <div
         className="absolute -inset-12"
         style={{
-          filter: 'blur(42px) saturate(1.18)',
-          opacity: 0.22,
+          filter: 'blur(40px) saturate(1.24)',
+          opacity: 0.30,
           transform: 'translateZ(0)',
         }}
       >
@@ -120,7 +120,7 @@ export function AmbientBackdrop({
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse 90% 80% at 50% 45%, rgba(251,248,244,0.46) 0%, rgba(251,248,244,0.68) 70%, rgba(251,248,244,0.78) 100%)',
+            'radial-gradient(ellipse 90% 80% at 50% 45%, rgba(251,248,244,0.38) 0%, rgba(251,248,244,0.60) 72%, rgba(251,248,244,0.74) 100%)',
         }}
       />
 
