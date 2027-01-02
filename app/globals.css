@@ -35,6 +35,7 @@ html { color-scheme: light; scrollbar-gutter: stable; }
 /* 把 token 暴露成 Tailwind 工具类：bg-lm-accent / text-lm-body/50 / font-serif-cn */
 @theme inline {
   --color-lm-bg: var(--lm-bg);
+  --color-lm-border: var(--lm-border);
   --color-lm-line: var(--lm-line);
   --color-lm-ink-strong: var(--lm-ink-strong);
   --color-lm-ink: var(--lm-ink);
@@ -89,19 +90,31 @@ body {
   transition: box-shadow 0.24s var(--lm-ease), border-color 0.24s var(--lm-ease);
 }
 
-/* 顶栏 / 底栏玻璃：高不透明度暖白磨砂实底，杜绝透字 */
+/* 顶栏玻璃：高不透明度暖白磨砂实底，杜绝透字 */
 .lm-glass-bar-top {
-  background: rgba(251,248,244,0.94);
+  background: rgba(251,248,244,0.95);
   backdrop-filter: blur(20px) saturate(1.2);
   -webkit-backdrop-filter: blur(20px) saturate(1.2);
-  border-bottom: 1px solid rgba(173,124,87,0.11);
+  border-bottom: 1px solid rgba(173,124,87,0.12);
+}
+
+/* 移动端悬浮玻璃底栏 Dock：整体收拢为圆角胶囊浮岛，告别贴边平条与突兀大圆球 */
+.lm-glass-dock {
+  background: rgba(255,253,250,0.95);
+  backdrop-filter: blur(24px) saturate(1.3);
+  -webkit-backdrop-filter: blur(24px) saturate(1.3);
+  border: 1px solid rgba(173,124,87,0.15);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.95),
+    0 12px 32px -12px rgba(61,40,28,0.18),
+    0 2px 8px -2px rgba(120,78,48,0.08);
 }
 
 .lm-glass-bar-bottom {
   background: rgba(251,248,244,0.97);
   backdrop-filter: blur(20px) saturate(1.2);
   -webkit-backdrop-filter: blur(20px) saturate(1.2);
-  border-top: 1px solid rgba(173,124,87,0.11);
+  border-top: 1px solid rgba(173,124,87,0.12);
   box-shadow: 0 -6px 20px -16px rgba(120,78,48,0.16);
 }
 
@@ -122,33 +135,33 @@ body {
   transform: scale(0.93);
 }
 
-/* 主操作暖棕按钮（手机底栏居中 + 与桌面端顶栏 + 记录共用，单层干净渐变） */
+/* 主操作暖棕按钮（统一全站强调色：低饱和暖焦糖，克制高级） */
 .lm-fab-warm {
-  background: linear-gradient(145deg, #D59F74 0%, #B47F58 100%);
+  background: linear-gradient(150deg, #C99166 0%, #A6734D 100%);
   color: #fff;
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,0.32),
-    0 6px 16px -4px rgba(158,109,73,0.40);
+    inset 0 1px 0 rgba(255,255,255,0.28),
+    0 5px 14px -4px rgba(120,78,48,0.34);
   transition: transform 0.2s var(--lm-ease), box-shadow 0.2s var(--lm-ease), filter 0.2s var(--lm-ease);
 }
 .lm-fab-warm:hover {
   filter: brightness(1.03);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,0.38),
-    0 8px 20px -4px rgba(158,109,73,0.46);
+    inset 0 1px 0 rgba(255,255,255,0.34),
+    0 7px 18px -4px rgba(120,78,48,0.40);
 }
 .lm-fab-warm:active {
   transform: scale(0.94);
 }
 
-/* 选中态胶囊：干净白暖微透底 + 1px 细边 + 克制投影（消除多层斜高光发闷感） */
+/* 选中态胶囊：统一暖白磨砂 + 极细暖边 + 柔和内高光 */
 .lm-glass-pill {
   position: relative;
-  background: linear-gradient(180deg, rgba(255,255,255,0.96) 0%, rgba(252,243,234,0.88) 100%);
-  border: 1px solid rgba(204,146,102,0.28);
+  background: linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(250,240,229,0.92) 100%);
+  border: 1px solid rgba(173,124,87,0.22);
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,0.98),
-    0 2px 8px -4px rgba(120,78,48,0.16);
+    0 2px 8px -4px rgba(120,78,48,0.14);
   transition: transform 0.22s var(--lm-ease), box-shadow 0.22s var(--lm-ease);
 }
 
@@ -175,9 +188,9 @@ body {
 }
 
 .lm-btn {
-  background: linear-gradient(135deg, var(--lm-accent-deep), var(--lm-accent));
+  background: linear-gradient(150deg, #C99166 0%, #A6734D 100%);
   color: #fff;
-  box-shadow: 0 4px 16px rgba(173,124,87,0.25);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 4px 14px -4px rgba(120,78,48,0.30);
 }
 
 .text-gradient {

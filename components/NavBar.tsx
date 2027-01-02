@@ -84,17 +84,19 @@ export function NavBar({ isAuthenticated, onSettings, onPin, onAdd, coupleNames 
             <button
               type="button"
               onClick={onAdd}
-              className="lm-fab-warm hidden md:inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-[11.5px] font-medium tracking-[0.02em]"
+              className="lm-glass-chip hidden md:inline-flex items-center gap-1.5 h-8 pl-1.5 pr-3 rounded-full text-[11.5px] font-medium text-lm-ink tracking-[0.02em]"
             >
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2.4} viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14m7-7H5" />
-              </svg>
+              <span className="w-[20px] h-[20px] rounded-full bg-lm-accent/15 text-lm-accent-deep flex items-center justify-center">
+                <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2.4} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14m7-7H5" />
+                </svg>
+              </span>
               <span>记录</span>
             </button>
           )}
-          <span className="hidden md:block w-px h-4 bg-lm-line/90 mx-1" aria-hidden />
+          <span className="hidden md:block w-px h-4 bg-lm-line/80 mx-1" aria-hidden />
           <div className="hidden md:flex flex-col items-end mr-1">
-            <span className="text-[10px] font-medium tracking-[0.16em] text-lm-accent uppercase font-display leading-none mb-0.5">TODAY</span>
+            <span className="text-[10px] font-medium tracking-[0.16em] text-lm-accent/85 uppercase font-display leading-none mb-0.5">TODAY</span>
             <span suppressHydrationWarning className="text-[11.5px] font-semibold text-lm-ink tabular-nums leading-none">{new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
           </div>
           <Link
@@ -108,7 +110,7 @@ export function NavBar({ isAuthenticated, onSettings, onPin, onAdd, coupleNames 
             suppressHydrationWarning
             onClick={onPin}
             aria-label={isAuthenticated ? '锁定编辑' : '验证 PIN 解锁'}
-            className={`w-8 h-8 rounded-full flex items-center justify-center ${isAuthenticated ? 'bg-emerald-50/92 border border-emerald-300/75 text-emerald-600 shadow-xs active:scale-[0.93] transition-transform' : 'lm-glass-icon-btn'}`}
+            className={`w-8 h-8 rounded-full flex items-center justify-center ${isAuthenticated ? 'bg-[#EFF4F0]/95 border border-[#BDD0C0] text-[#3F6A48] shadow-xs active:scale-[0.93] transition-transform' : 'lm-glass-icon-btn'}`}
           >
             {isAuthenticated ? <UnlockIcon className="w-[15px] h-[15px]" /> : <LockIcon className="w-[15px] h-[15px]" />}
           </button>

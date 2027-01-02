@@ -91,10 +91,10 @@ export function MemoryFlashback({
             >
               <div className="flex items-center gap-1.5">
                 <span aria-hidden className="w-3 h-px bg-lm-accent/70" />
-                <span className="text-[9.5px] tracking-[0.24em] uppercase text-lm-accent-deep font-display truncate">
+                <span className="text-[10px] tracking-[0.14em] text-lm-accent-deep font-medium truncate">
                   {activeHit
-                    ? `ON THIS DAY · ${activeHit.yearsAgo} 年前的今天`
-                    : 'FLASHBACK · 时光盲盒'}
+                    ? `${activeHit.yearsAgo} 年前的今天`
+                    : '时光盲盒'}
                 </span>
               </div>
               <h3 className="text-sm sm:text-[15px] font-bold text-lm-ink font-serif-cn truncate mt-0.5">
@@ -122,7 +122,7 @@ export function MemoryFlashback({
                   onClick={handleShuffle}
                   title="换一条回忆"
                   aria-label="换一条回忆"
-                  className="lm-glass-chip w-8 h-8 rounded-full flex items-center justify-center text-lm-body/70 hover:text-lm-accent-deep active:scale-90 transition-all"
+                  className="lm-glass-chip w-8 h-8 rounded-full flex items-center justify-center text-lm-body/70 hover:text-lm-accent-deep active:scale-90 transition-[color,background-color,border-color,transform]"
                 >
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={1.9} viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />

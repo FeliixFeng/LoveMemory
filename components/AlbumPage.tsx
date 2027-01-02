@@ -131,10 +131,10 @@ export function AlbumPage() {
           <button
             type="button"
             onClick={() => setViewMode('albums')}
-            className={`px-3 py-1 text-xs rounded-full transition-all duration-300 font-medium whitespace-nowrap ${
+            className={`px-3 py-1 text-xs rounded-full transition-[color,background-color,box-shadow,transform] duration-200 font-medium whitespace-nowrap ${
               viewMode === 'albums'
                 ? 'lm-glass-pill text-lm-accent-deep font-semibold shadow-xs'
-                : 'text-lm-body/50 hover:text-lm-body/80'
+                : 'text-lm-body/55 hover:text-lm-body/85'
             }`}
           >
             影集
@@ -142,10 +142,10 @@ export function AlbumPage() {
           <button
             type="button"
             onClick={() => setViewMode('stream')}
-            className={`px-3 py-1 text-xs rounded-full transition-all duration-300 font-medium whitespace-nowrap ${
+            className={`px-3 py-1 text-xs rounded-full transition-[color,background-color,box-shadow,transform] duration-200 font-medium whitespace-nowrap ${
               viewMode === 'stream'
                 ? 'lm-glass-pill text-lm-accent-deep font-semibold shadow-xs'
-                : 'text-lm-body/50 hover:text-lm-body/80'
+                : 'text-lm-body/55 hover:text-lm-body/85'
             }`}
           >
             胶卷
@@ -172,7 +172,7 @@ export function AlbumPage() {
               <article
                 key={event.id}
                 onClick={() => setActiveAlbumKey(String(event.id))}
-                className="lm-card rounded-3xl overflow-hidden border border-lm-border/60 transition-all duration-300 hover:shadow-md cursor-pointer group"
+                className="lm-card rounded-3xl overflow-hidden border border-lm-border/60 transition-[box-shadow,border-color] duration-200 hover:shadow-md cursor-pointer group"
               >
                 <div className="relative aspect-[16/10] md:aspect-[4/3] w-full overflow-hidden bg-lm-line/10">
                   {thumbSrc && (
@@ -235,7 +235,7 @@ export function AlbumPage() {
           {standalonePhotos.length > 0 && (
             <article
               onClick={() => setActiveAlbumKey('standalone')}
-              className="lm-card rounded-3xl overflow-hidden border border-lm-border/60 transition-all duration-300 hover:shadow-md cursor-pointer group"
+              className="lm-card rounded-3xl overflow-hidden border border-lm-border/60 transition-[box-shadow,border-color] duration-200 hover:shadow-md cursor-pointer group"
             >
               <div className="relative aspect-[16/10] md:aspect-[4/3] w-full overflow-hidden bg-lm-line/10">
                 <SafeImage
