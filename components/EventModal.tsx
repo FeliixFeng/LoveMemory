@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Event } from '../lib/types';
 import { ICONS, MOODS } from '../lib/constants';
 import { ALL_CITIES, resolveCity, resolvePlace } from '../lib/place';
-import { calcTripDays } from '../lib/utils';
+import { calcTripDays, suggestIconId } from '../lib/utils';
 import { Overlay } from './ui/Overlay';
 import { AlbumIcon, CameraIcon, PinIcon } from './NavIcons';
 import { InAppCameraModal } from './InAppCameraModal';
@@ -58,6 +58,7 @@ export function EventModal({
 }) {
   const resolvedCity = resolveCity(draft.city);
   const [iconOpen, setIconOpen] = useState(false);
+  const [iconManual, setIconManual] = useState(Boolean(editEvent));
   const [expanded, setExpanded] = useState<ExpandedChip>(null);
   const [cityPickerOpen, setCityPickerOpen] = useState(false);
   const [cityQuery, setCityQuery] = useState('');
@@ -82,6 +83,7 @@ export function EventModal({
     setCityQuery('');
     setExpanded(null);
     setIconOpen(false);
+    setIconManual(Boolean(editEvent));
   }, [editEvent?.id]);
 
   useEffect(() => {
@@ -224,15 +226,19 @@ export function EventModal({
             data-1p-ignore
             placeholder="这一刻叫什么名字…"
             value={draft.title}
-            onChange={e => setDraft(d => ({ ...d, title: e.target.value }))}
+            onChange={e => {
+              const title = e.target.value;
+              const suggested = !editEvent && !iconManual ? suggestIconId(title) : null;
+              setDraft(d => ({ ...d, title, ...(suggested ? { icon: suggested } : {}) }));
+            }}
             className="flex-1 min-w-0 bg-transparent text-[21px] sm:text-[22px] font-bold font-serif-cn leading-snug text-lm-ink outline-none focus-visible:ring-2 focus-visible:ring-lm-accent/30 rounded-lg placeholder:text-lm-body/28 placeholder:font-normal py-0.5 px-1 -mx-1"
           />
         </div>
 
-        {/* Icon picker (collapsed by default) */}
+        {/* Icon picker (collapsed by default, 6+6 balanced for 12 curated icons) */}
         {iconOpen && (
           <div className="p-3 rounded-2xl bg-white/75 border border-lm-line/55 animate-[fadeIn_0.18s_ease-out]">
-            <div className="grid grid-cols-8 gap-1.5">
+            <div className="grid grid-cols-6 gap-1.5">
               {ICONS.map(ic => {
                 const on = draft.icon === ic.id;
                 return (
@@ -240,6 +246,7 @@ export function EventModal({
                     key={ic.id}
                     type="button"
                     onClick={() => {
+                      setIconManual(true);
                       setDraft(d => ({ ...d, icon: ic.id }));
                       setIconOpen(false);
                     }}

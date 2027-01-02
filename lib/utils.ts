@@ -2,7 +2,37 @@ import { ICONS, ICON_MAP, MOODS } from './constants';
 import type { Expense } from './types';
 
 export function getEmoji(icon: string): string {
-  return ICONS.find(i => i.id === (ICON_MAP[icon] || icon))?.emoji || '💕';
+  return ICONS.find(i => i.id === (ICON_MAP[icon] || icon))?.emoji || '✨';
+}
+
+/* 按标题关键词自动匹配图标 id（零手动选择，避免重复撞餐盘） */
+export function suggestIconId(title: string): string | null {
+  const t = (title || '').trim();
+  if (!t) return null;
+  if (/火锅|串串|麻辣烫|烧烤|烤肉|聚餐|大餐|牛排|日料|烤鱼/.test(t)) return 'food';
+  if (/做菜|下厨|煮|炒|煎|炖|蒸|糖醋|红烧|烘焙|炒饭|面条|饺子/.test(t)) return 'cooking';
+  if (/吃吃喝喝|奶茶|咖啡|喝|甜点|冰淇淋|零食|下午茶|果茶|饮料|甜品/.test(t)) return 'drink';
+  if (/合照|自拍|拍照|拍立得|照片|抓拍|合影/.test(t)) return 'camera';
+  if (/旅行|旅游|飞|高铁|露营|海边|古镇|自驾/.test(t)) return 'airplane';
+  if (/散步|公园|骑行|跑步|户外|野餐|爬山|徒步|逛/.test(t)) return 'outdoor';
+  if (/搬家|客厅|打扫|宅家|家里|小窝/.test(t)) return 'house';
+  if (/周年|表白|纪念|领证|求婚|七夕|情人节|恋爱/.test(t)) return 'heart';
+  if (/生日|跨年|庆祝|派对|烟花/.test(t)) return 'cake';
+  if (/礼物|惊喜|花|玫瑰|快递|花束/.test(t)) return 'gift';
+  if (/电影|看展|音乐|演唱会|追剧|剧场|约会/.test(t)) return 'movie';
+  return null;
+}
+
+/* 展示层智能防撞脸：老数据若使用泛用 food/camera/photo 且标题有明确场景，自动细化显示，不改数据库 */
+export function resolveEventEmoji(icon: string, title?: string): string {
+  const normalized = ICON_MAP[icon] || icon;
+  if (title) {
+    const suggested = suggestIconId(title);
+    if (suggested && (normalized === 'food' || normalized === 'camera' || normalized === 'star' || !normalized)) {
+      return getEmoji(suggested);
+    }
+  }
+  return getEmoji(normalized);
 }
 
 export function fmt(d: string): string {

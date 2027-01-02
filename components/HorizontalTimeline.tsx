@@ -2,7 +2,7 @@
 
 import { memo, useRef, useEffect, useMemo, useState } from 'react';
 import { Event } from '../lib/types';
-import { getEmoji } from '../lib/utils';
+import { resolveEventEmoji } from '../lib/utils';
 
 /* ── 几何常量 ───────────────────────────────────────────────
    节点放在固定高度的槽里垂直居中：选中/未选中尺寸变化时，
@@ -240,7 +240,7 @@ export const HorizontalTimeline = memo(function HorizontalTimeline({
                   }}
                 >
                   <Glint active={isSelected} />
-                  <span className="relative">{getEmoji(ev.icon)}</span>
+                  <span className="relative">{resolveEventEmoji(ev.icon, ev.title)}</span>
                 </div>
               </div>
 
