@@ -442,34 +442,32 @@ settings 加 `setupCompletedAt`（空 = 未初始化，任何页强制跳 /setup
 
 ---
 
-## 第十三轮规划：三套前端 Skill 审查报告与下一步优化清单（2027-01-02，仅记录未动代码）
+## 第十三轮：Skill 审查落地、液态玻璃滑块统一、晨光蜜粉按钮与 Fluent 3D 图标（2027-01-02 已上线）
 
-> 本节基于已安装的 3 个全局设计 Skill（`frontend-design`、`web-design-guidelines`、`ui-ux-pro-max`）对现有核心组件做代码级走查后整理，作为下一轮细磨待办。
+> 基于已安装的 3 个全局设计 Skill（`frontend-design`、`web-design-guidelines`、`ui-ux-pro-max`）与多轮交互原型确认后一次性落地上线。
 
-### 1. `web-design-guidelines` 工程规范待修项
-1. **键盘聚焦可见性（`focus-visible`）**：
-   * `components/EventModal.tsx`（L231、L378、L442、L455、L503、L570）多处输入框使用 `outline-none` 且仅微调边框色，建议统一补上柔和的 `focus-visible:ring-2 focus-visible:ring-lm-accent/35`。
-2. **显式声明过渡属性，替代 `transition-all`**：
-   * 涉及 `NavBar.tsx`（L55、L116）、`BottomTabBar.tsx`（L29、L35）、`EventPreviewCard.tsx`（L177、L184）、`EventModal.tsx`（L251、L378、L386、L399、L412、L580、L610）、`QuickAddSheet.tsx`（L96、L110）；后续收敛为 `transition-[transform,opacity,background-color,border-color,color,box-shadow]`，避免无关属性触发重排。
-3. **纯图标按钮无障碍补全**：
-   * `EventPreviewCard.tsx`（L176、L183）只有 `title`，补齐 `aria-label`；`NavBar.tsx`（L116 旧 `onSettings` 按钮）补齐 `aria-label` 并统一用细线 SVG 图标替代 `⚙`；`Toast.tsx` 可补 `role="status" aria-live="polite"`。
-4. **微小字号收口（可读性）**：
-   * 多处辅助标签落在 `8px–9.5px`：`NavBar.tsx`（L75 `8px`、L97 `8.5px`）、`HeroSection.tsx`（L146/L154 `8.5px`）、`QuickAddSheet.tsx`（L61 `9px`）、`EventPreviewCard.tsx`（L171/L228 `9.5px`）；下一轮建议统一抬至 **`10px` 起步**。
-5. **移动端触控体验**：
-   * 可在交互按钮/链接基础层补 `touch-action: manipulation`，消除部分移动浏览器的双击缩放延迟。
+### 1. 已上线提交与验证
+* **`a2ca9f4`（Run `53164912842`，4m25s）**：
+  * 修复 `HeroSection` 切图闪灰（保留 `prevIdx` 垫底 1.6s + 容器 `bg-[#2C2420]`）；
+  * `globals.css` 精简多层玻璃渐变与 `.lm-card:hover` 弹跳，补充 `touch-action: manipulation`；
+  * `BottomTabBar` 改为滑动胶囊；`NavBar`/`NavIcons`/`EventPreviewCard`/`QuickAddSheet`/`EventModal`/`Toast` 统一 `EditIcon`、去掉多余全大写英文眉标、显式 `transition`、`focus-visible`、`aria-label`/`aria-live`、微字号提至 `10px`。
+* **`4c90dce`（Run `53241928414`，2m34s）**：
+  * 在 `@theme inline` 补注册缺失的 `--color-lm-border`，一次性修复 `/album`、`影集 | 胶卷`、`/footprint`、`/wishes`、`/more` 共 10 处退化纯黑边框；
+  * 移动端底部导航升级为悬浮玻璃胶囊 Dock；`MemoryFlashback` 移除冗长英文前缀避免 390px 截断。
+* **`44c85e8` + `f7e1cd9`（Run `53253251167` / `53253890237`，2m39s / 2m54s）**：
+  * 新增全局可复用 `components/ui/SegmentedControl.tsx`（含 `role="tablist"` / `aria-selected` / `focus-visible`）；
+  * 全站滑块与导航（`NavBar`、`BottomTabBar`、`AlbumPage`、`WishesCapsulesPage`、`SettingsPage`）统一为 **提亮版 G3 深透水光滑块 + 轻快微弹曲线（`cubic-bezier(0.34, 1.45, 0.64, 1)`，`340ms`）**；
+  * 桌面端右上角改为「记下此刻」双层液态玻璃胶囊（内置 **3B 晨光蜜粉 `#F3B5C1 → #E18A9C`** 旋转圆珠 + hover 斜向柔光扫掠）；修复 unlayered CSS `display` 覆盖 Tailwind `hidden md:inline-flex` 导致移动端误显示的问题；
+  * 移动端悬浮 Dock 提亮为干净奶白磨砂玻璃（`rgba(255,253,250,0.88) → rgba(250,246,241,0.80)`），居中 `+` 按钮定型为 **底部齐平、向上微撑的 `58×58px` 3B 晨光蜜粉大圆珠**，与桌面新双心图标配色呼应。
+* **`49fb324` + `791b531`（Run `53257819165` / `53262778187`，3m12s / 3m32s）**：
+  * 精简事件图标为 **12 个高频场景**（移除重复项与不协调项，兼容全部历史 ID，零数据库迁移），新增 `suggestIconId` / `resolveEventIconId` 按标题关键词自动防撞脸（新建事件零手动选择成本）；
+  * 全部事件图标切换为跨平台 100% 一致的 **Microsoft Fluent 3D PNG**（`public/icons-3d/*.png`，MIT 协议，`128×128`，共 ~163KB），覆盖 `HorizontalTimeline`、`EventBadge`、`EventPreviewCard`、`EventDetail`、`MemoryFlashback`、`MapPage` 与 `EventModal`（`6+6` 选择器）。
 
-### 2. `frontend-design` 审美与去模板感方向
-1. **减少重复的 `— ALL-CAPS EYEBROW` 模板装饰**：
-   * 目前 `— RECORD`、`— NEW MEMORY`、`— MEMORY`、`— ALBUM` 在多个浮层和卡片顶部高频出现，属于常见模板语汇；后续可只保留在少数主页面标题，弹窗和内卡片直接让中文衬线标题挑大梁，画面会更干净克制。
-2. **图标语言彻底收口**：
-   * `EventPreviewCard.tsx` 的 `✎` 编辑字符、`QuickAddSheet.tsx` 的 `✎` 文本字符建议替换为统一 `1.8px` 细线矢量 `EditIcon`，与 `NavBar`、`LockIcon`、`AlbumIcon`、`MapIcon` 保持完全一致。
-3. **动效做减法、重语义**：
-   * 收敛零散卡片 hover 上浮，把精致动效集中留在用户动作节点（打开/切换抽屉、底部 Tab 切换反馈、时光盲盒翻转、拍照快门确认）。
-
-### 3. `ui-ux-pro-max` 色彩定位参考（可选演进）
-* 数据库参考：`Diary & Journal App` 主调偏暖棕（`#92400E` / `#FFFBEB`），`Couple & Relationship App` 主调偏玫瑰（`#BE185D` / `#FDF2F8`）。
-* 现状：站内主体为暖白奶油（`#FBF8F4`）+ 焦糖棕（`#CC9266`），桌面新图标为**玫瑰珊瑚→莓果紫红双心**。两者目前都耐看；后续若想让站内与图标气质更呼应，只需在**极少数情绪点缀位（如心愿完成印章、重要倒计时高亮、纪念日彩蛋）**轻轻融入一点低饱和暖玫瑰色即可，不必大改底色。
-
-### 4. 已明确暂缓/不做的事项
-* **不自动读取照片 EXIF 覆盖事件日期**（站点按事件日期归档，自动改写容易弄乱）；
-* **首页「双人小便签」**暂放，后续有需要再评估。
+### 2. 下一步待办 / 待拍板项
+* **微调 2 个 3D 图标选型**（候选图已整理好待下次确认，暂未改代码）：
+  * `food`（大餐/火锅）：目前 `pot_of_food_3d.png`，候选 `steaming_bowl` / `fork_and_knife_with_plate` / `bento_box` / `fondue`；
+  * `movie`（电影/约会）：目前 `clapper_board_3d.png`，候选 `clinking_glasses` / `popcorn` / `admission_tickets` / `musical_notes`。
+* **首页其余模块优化**（预览卡、时光盲盒、统计区排版去框化与呼吸感，留待下次讨论）。
+* **已明确暂缓/不做的事项**：
+  * **不自动读取照片 EXIF 覆盖事件日期**（站点按事件日期归档，自动改写容易弄乱）；
+  * **首页「双人小便签」**暂放，后续有需要再评估。
