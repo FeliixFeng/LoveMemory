@@ -201,16 +201,16 @@ export function LoveMemoryClient() {
 
       <main
         ref={homeStageRef}
-        className="relative z-10 max-w-lg md:max-w-3xl lg:max-w-5xl mx-auto px-4 md:px-6 lg:px-8 pt-[max(0.85rem,env(safe-area-inset-top))] md:pt-[76px] pb-[calc(5.2rem_+_env(safe-area-inset-bottom))] md:pb-6 min-h-[100dvh] flex flex-col justify-between gap-2 md:gap-4"
+        className="relative z-10 max-w-lg md:max-w-3xl lg:max-w-5xl mx-auto px-4 md:px-6 lg:px-8 pt-[max(0.65rem,env(safe-area-inset-top))] md:pt-[74px] pb-[calc(5.1rem_+_env(safe-area-inset-bottom))] md:pb-5 h-[100dvh] max-h-[100dvh] overflow-x-hidden overflow-y-auto md:overflow-hidden flex flex-col justify-between gap-2 md:gap-3"
+        style={{ overflowAnchor: 'none' }}
       >
-        {/* Main stage: Mobile single-column stack / Desktop centered 2-column spread */}
-        <div className="flex-1 flex flex-col justify-center lg:grid lg:grid-cols-12 lg:items-center gap-2.5 md:gap-4 lg:gap-10 min-h-0">
+        {/* Main stage: Mobile top-weighted single-column stack / Desktop centered 2-column spread */}
+        <div className="flex-1 flex flex-col justify-start pt-1 lg:pt-0 lg:justify-center lg:grid lg:grid-cols-12 lg:items-center gap-3 md:gap-4 lg:gap-10 min-h-0">
           {/* Header / Left Column */}
-          <section className="lg:col-span-5 flex flex-col justify-center gap-2 lg:gap-4">
-            <div className="flex items-center justify-between gap-3">
+          <section className="lg:col-span-5 flex flex-col justify-center gap-2 lg:gap-4 shrink-0">
+            <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
-                {/* Mobile hides redundant title (Home has no NavBar, pure editorial look); Desktop shows brand label */}
-                <p className="hidden md:block text-[11.5px] font-medium tracking-[0.16em] text-[#6B5344] truncate mb-1">
+                <p className="text-[11px] md:text-[11.5px] font-medium tracking-[0.16em] text-[#6B5344] truncate mb-0.5 md:mb-1">
                   珍藏回忆{namesLabel ? ` · ${namesLabel}` : ''}
                 </p>
                 <div className="flex items-baseline gap-1.5 leading-none">
@@ -285,7 +285,7 @@ export function LoveMemoryClient() {
           </section>
 
           {/* Center / Right Column: Polaroid Deck */}
-          <section className="lg:col-span-7 flex flex-col items-center justify-center py-0.5 lg:py-0">
+          <section className="lg:col-span-7 flex-1 lg:flex-none flex flex-col items-center justify-center py-0.5 lg:py-0 min-h-0">
             {data.events.length > 0 ? (
               <PolaroidDeck
                 events={data.events}
@@ -315,7 +315,7 @@ export function LoveMemoryClient() {
           )}
 
           {/* Mobile & Tablet: Vertical Milestone Ticket Deck + Encounter Button */}
-          <div className="flex lg:hidden items-center gap-3">
+          <div className="flex lg:hidden items-center gap-3 isolate overflow-visible px-0.5">
             <MilestoneTicketDeck startDate={data.startDate} countdowns={data.countdowns || []} />
             <EncounterButton onTrigger={handleEncounter} disabled={data.events.length === 0} />
           </div>

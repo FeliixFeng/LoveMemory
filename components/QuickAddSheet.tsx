@@ -49,9 +49,9 @@ export function QuickAddSheet({
     <Overlay
       onClose={onClose}
       layer="modal"
-      panelClassName="w-full sm:max-w-sm bg-lm-bg rounded-t-3xl sm:rounded-3xl pt-3 px-5 pb-[calc(env(safe-area-inset-bottom)_+_1.25rem)] sm:pb-5 sm:shadow-2xl"
+      panelClassName="lm-sheet-paper w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl pt-3 px-5 pb-[calc(env(safe-area-inset-bottom)_+_1.25rem)] sm:pb-5 sm:shadow-2xl"
     >
-      <div className="w-10 h-1 bg-lm-line rounded-full mx-auto mb-4 sm:hidden" />
+      <div className="w-9 h-1 bg-[#D8C5B4]/80 rounded-full mx-auto mb-3.5 sm:hidden" />
 
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
@@ -85,28 +85,28 @@ export function QuickAddSheet({
         <button
           type="button"
           onClick={triggerCamera}
-          className="group flex flex-col items-start gap-2.5 p-4 rounded-2xl bg-white/90 border border-lm-accent/25 hover:border-lm-accent/50 hover:bg-white shadow-[0_2px_10px_-6px_rgba(173,124,87,0.20)] active:scale-[0.97] transition-[transform,border-color,background-color] text-left"
+          className="group flex flex-col items-start gap-2.5 p-4 rounded-2xl bg-white/82 backdrop-blur-md border border-[#E18A9C]/28 hover:border-[#E18A9C]/55 hover:bg-white/96 shadow-[0_6px_18px_-10px_rgba(212,118,138,0.35)] active:scale-[0.97] transition-[transform,border-color,background-color] text-left"
         >
-          <span className="lm-fab-warm w-10 h-10 rounded-full flex items-center justify-center group-hover:scale-105 transition-transform">
+          <span className="lm-blush-pill w-10 h-10 rounded-full flex items-center justify-center group-hover:scale-105 transition-transform">
             <CameraIcon className="w-[19px] h-[19px]" />
           </span>
           <div>
             <div className="text-[14px] font-bold text-lm-ink font-serif-cn leading-tight">拍一张</div>
-            <div className="text-[10.5px] text-lm-body/55 mt-0.5">应用内直接拍</div>
+            <div className="text-[10.5px] text-[#6B584C] mt-0.5">应用内直接拍</div>
           </div>
         </button>
 
         <button
           type="button"
           onClick={triggerAlbum}
-          className="group flex flex-col items-start gap-2.5 p-4 rounded-2xl bg-white/90 border border-lm-line/70 hover:border-lm-accent/45 hover:bg-white shadow-[0_2px_10px_-6px_rgba(120,78,48,0.14)] active:scale-[0.97] transition-[transform,border-color,background-color] text-left"
+          className="group flex flex-col items-start gap-2.5 p-4 rounded-2xl bg-white/82 backdrop-blur-md border border-white/90 hover:border-lm-accent/45 hover:bg-white/96 shadow-[0_6px_18px_-10px_rgba(61,40,28,0.18)] active:scale-[0.97] transition-[transform,border-color,background-color] text-left"
         >
-          <span className="w-10 h-10 rounded-full bg-lm-accent/12 border border-lm-accent/20 flex items-center justify-center text-lm-accent-deep group-hover:scale-105 transition-transform">
+          <span className="w-10 h-10 rounded-full bg-white/90 border border-lm-accent/22 shadow-[inset_0_1px_0_#fff,0_2px_8px_-3px_rgba(173,124,87,0.25)] flex items-center justify-center text-lm-accent-deep group-hover:scale-105 transition-transform">
             <AlbumIcon className="w-[19px] h-[19px]" />
           </span>
           <div>
             <div className="text-[14px] font-bold text-lm-ink font-serif-cn leading-tight">从相册选</div>
-            <div className="text-[10.5px] text-lm-body/55 mt-0.5">多图补录回忆</div>
+            <div className="text-[10.5px] text-[#6B584C] mt-0.5">多图补录回忆</div>
           </div>
         </button>
       </div>

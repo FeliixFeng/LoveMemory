@@ -273,7 +273,7 @@ export function PolaroidDeck({
                   </span>
                 )}
 
-                {/* Only explicit bottom-right button opens EventDetail (prevents accidental scroll taps) */}
+                {/* Compact bottom-right pill button opens EventDetail (prevents accidental scroll taps) */}
                 {isTop && (
                   <button
                     type="button"
@@ -281,10 +281,10 @@ export function PolaroidDeck({
                       e.stopPropagation();
                       onOpenDetail(String(ev.id));
                     }}
-                    className="lm-expand-pill absolute bottom-2 right-2.5 inline-flex items-center gap-0.5 text-[10.5px] font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E18A9C]/55"
+                    className="lm-expand-pill absolute bottom-2 right-2 inline-flex items-center gap-0.5 text-[9.5px] font-medium tracking-[0.02em] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E18A9C]/55"
                   >
-                    <span>轻点展开</span>
-                    <ChevronRightIcon className="w-3 h-3" />
+                    <span>展开</span>
+                    <ChevronRightIcon className="w-2.5 h-2.5" />
                   </button>
                 )}
               </div>

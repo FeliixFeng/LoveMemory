@@ -143,13 +143,15 @@ export const HorizontalTimeline = memo(function HorizontalTimeline({
     <div ref={outerRef} className="w-full relative overflow-hidden">
       <div
         ref={setScrollRef}
-        className="flex items-start overflow-x-auto overscroll-x-contain no-scrollbar pt-[10px] pb-1 relative"
+        className="flex items-start overflow-x-auto overflow-y-hidden overscroll-x-contain no-scrollbar pt-[10px] pb-1 relative"
         style={{
           gap: `${GAP}px`,
           paddingLeft: `${padX}px`,
           paddingRight: `${isDesktop ? 28 : padX}px`,
           maskImage,
           WebkitMaskImage: maskImage,
+          overflowAnchor: 'none',
+          contain: 'layout style',
         }}
       >
         {/* Continuous soft hairline behind orbs */}
@@ -224,7 +226,7 @@ export const HorizontalTimeline = memo(function HorizontalTimeline({
               data-event-id={ev.id}
               onClick={() => onSelect(String(ev.id))}
               className="shrink-0 relative z-10 flex flex-col items-center group focus-visible:outline-none"
-              style={{ width: `${SLOT_W}px` }}
+              style={{ width: `${SLOT_W}px`, height: `${SLOT_H + 38}px` }}
             >
               <div className="flex items-center justify-center relative" style={{ height: `${SLOT_H}px` }}>
                 {isSelected && (

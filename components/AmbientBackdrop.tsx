@@ -104,23 +104,23 @@ export function AmbientBackdrop({
         })}
       </div>
 
-      {/* Layer 2: Mood-bound ambient color glow (transitions gently on card flip) */}
+      {/* Layer 2: Rich multi-point watercolor ambient glow (transitions gently on card flip) */}
       <div
-        className="absolute -inset-10"
+        className="absolute -inset-12"
         style={{
           background: palette.ambient,
-          filter: 'blur(28px)',
-          transition: 'background 750ms ease',
+          filter: 'blur(34px) saturate(1.12)',
+          transition: 'background 780ms ease',
           transform: 'translateZ(0)',
         }}
       />
 
-      {/* Warm cream veil keeping text & Polaroids razor sharp */}
+      {/* Light cream veil keeping text & Polaroids crisp without dulling colors */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse 90% 80% at 50% 45%, rgba(251,248,244,0.38) 0%, rgba(251,248,244,0.60) 72%, rgba(251,248,244,0.74) 100%)',
+            'radial-gradient(ellipse 92% 84% at 50% 45%, rgba(252,249,245,0.22) 0%, rgba(252,249,245,0.44) 72%, rgba(252,249,245,0.58) 100%)',
         }}
       />
 

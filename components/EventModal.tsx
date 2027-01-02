@@ -156,9 +156,9 @@ export function EventModal({
     <Overlay
       onClose={onClose}
       layer="modal"
-      panelClassName="w-full sm:max-w-md bg-lm-bg rounded-t-3xl sm:rounded-3xl max-h-[86dvh] overflow-hidden flex flex-col sm:shadow-2xl"
+      panelClassName="lm-sheet-paper w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl max-h-[86dvh] overflow-hidden flex flex-col sm:shadow-2xl"
     >
-      <div className="w-10 h-1 bg-lm-line rounded-full mx-auto mt-3 shrink-0 sm:hidden" />
+      <div className="w-9 h-1 bg-[#D8C5B4]/80 rounded-full mx-auto mt-3 shrink-0 sm:hidden" />
 
       {/* Minimal Header */}
       <div className="flex items-center justify-between px-5 pt-3 pb-2 shrink-0">
@@ -254,8 +254,8 @@ export function EventModal({
                     aria-pressed={on}
                     className={`aspect-square rounded-[10px] flex items-center justify-center text-[15px] border transition-[background-color,border-color,box-shadow] ${
                       on
-                        ? 'bg-gradient-to-br from-lm-accent/30 to-lm-accent-deep/15 border-lm-accent/60 shadow-[0_2px_8px_rgba(204,146,102,0.25)]'
-                        : 'bg-white/70 border-transparent hover:border-lm-line hover:bg-white'
+                        ? 'bg-[#FDF2F5] border-[#E18A9C]/65 shadow-[0_3px_10px_-3px_rgba(212,118,138,0.34)]'
+                        : 'bg-white/75 border-transparent hover:border-lm-line hover:bg-white'
                     }`}
                   >
                     <img
@@ -618,8 +618,8 @@ export function EventModal({
                   aria-pressed={on}
                   className={`inline-flex items-center gap-1 pl-1.5 pr-2.5 h-7 rounded-full text-[11px] whitespace-nowrap transition-[background-color,border-color,color] ${
                     on
-                      ? 'lm-fab-warm font-medium'
-                      : 'bg-lm-bg/80 text-lm-body/70 border border-lm-line/50 hover:bg-white hover:text-lm-ink'
+                      ? 'lm-blush-pill font-medium'
+                      : 'bg-white/80 text-[#5C4436] border border-lm-line/60 hover:bg-white hover:text-lm-ink'
                   }`}
                 >
                   <span className="text-[13px] leading-none">{m.emoji}</span>
@@ -632,12 +632,12 @@ export function EventModal({
       </div>
 
       {/* Actions */}
-      <div className="shrink-0 px-5 py-3.5 border-t border-lm-line/45 bg-lm-bg/95 backdrop-blur-xl flex gap-2.5 sm:justify-end pb-[calc(env(safe-area-inset-bottom)_+_0.875rem)] sm:pb-3.5">
+      <div className="shrink-0 px-5 py-3.5 border-t border-lm-line/45 bg-[#FFFDF9]/90 backdrop-blur-xl flex gap-2.5 sm:justify-end pb-[calc(env(safe-area-inset-bottom)_+_0.875rem)] sm:pb-3.5">
         <button
           type="button"
           disabled={saving}
           onClick={onClose}
-          className="flex-1 sm:flex-none h-10 px-6 rounded-full text-[13px] text-lm-body/70 hover:text-lm-ink hover:bg-white/75 disabled:opacity-50 transition-colors"
+          className="lm-glass-chip flex-1 sm:flex-none h-10 px-6 rounded-full text-[13px] text-[#5C4436] hover:text-lm-ink disabled:opacity-50"
         >
           取消
         </button>
@@ -645,7 +645,7 @@ export function EventModal({
           type="button"
           disabled={saving}
           onClick={() => onSave(pendingPhotos.map(p => p.file))}
-          className="lm-fab-warm flex-1 sm:flex-none h-10 px-7 rounded-full text-[13px] font-medium disabled:opacity-70 inline-flex items-center justify-center gap-1.5"
+          className="lm-blush-pill flex-1 sm:flex-none h-10 px-7 rounded-full text-[13px] font-semibold disabled:opacity-70 inline-flex items-center justify-center gap-1.5"
         >
           {saving && (
             <svg className="w-3.5 h-3.5 animate-spin shrink-0" viewBox="0 0 24 24" fill="none">

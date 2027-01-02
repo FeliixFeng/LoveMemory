@@ -93,10 +93,11 @@ export function EventDetail({
       onClose={onClose}
       layer="sheet"
       labelledBy="event-detail-title"
-      panelClassName="w-full sm:max-w-2xl max-h-[85dvh] bg-lm-bg rounded-t-2xl sm:rounded-2xl overflow-y-auto pb-[env(safe-area-inset-bottom)] sm:shadow-2xl"
+      panelClassName="lm-sheet-paper w-full sm:max-w-2xl max-h-[85dvh] rounded-t-3xl sm:rounded-3xl overflow-y-auto pb-[env(safe-area-inset-bottom)] sm:shadow-2xl"
     >
         {/* Header */}
-        <div className="sticky top-0 bg-lm-bg/92 backdrop-blur-xl z-10 px-5 py-4 border-b border-lm-line/40">
+        <div className="sticky top-0 bg-[#FFFDF9]/92 backdrop-blur-xl z-10 px-5 pt-2.5 pb-3.5 border-b border-lm-line/45">
+          <div className="w-9 h-1 bg-[#D8C5B4]/80 rounded-full mx-auto mb-3 sm:hidden" />
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3 min-w-0">
               <EventBadge iconId={resolveEventIconId(event.icon, event.title)} size="lg" />
@@ -182,8 +183,8 @@ export function EventDetail({
                       aria-label={isCover ? '取消回忆封面' : '设为回忆封面'}
                       className={`absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full text-[9.5px] font-medium backdrop-blur-sm transition-all ${
                         isCover
-                          ? 'bg-lm-accent/90 text-white shadow-2xs opacity-100'
-                          : 'bg-black/45 text-white/90 opacity-60 md:opacity-0 md:group-hover:opacity-100 hover:bg-lm-accent/90'
+                          ? 'bg-[#E18A9C]/95 text-white shadow-2xs opacity-100'
+                          : 'bg-black/45 text-white/90 opacity-60 md:opacity-0 md:group-hover:opacity-100 hover:bg-[#E18A9C]/90'
                       }`}
                     >
                       {isCover ? '封面' : '设为封面'}
@@ -279,8 +280,8 @@ export function EventDetail({
                     return (
                       <div key={catId} className="flex items-center gap-2">
                         <span className="text-xs w-12 text-lm-body/60">{cat?.emoji} {cat?.label}</span>
-                        <div className="flex-1 h-2 bg-lm-line/20 rounded-full overflow-hidden">
-                          <div className="h-full bg-lm-accent/60 rounded-full transition-[width]" style={{ width: `${pct}%` }} />
+                        <div className="flex-1 h-2 bg-lm-accent/10 rounded-full overflow-hidden">
+                          <div className="h-full bg-gradient-to-r from-[#F3B5C1] to-[#E18A9C] rounded-full transition-[width]" style={{ width: `${pct}%` }} />
                         </div>
                         <span className="text-[10px] text-lm-body/40 w-12 text-right">{formatCurrency(amount)}</span>
                       </div>
@@ -333,8 +334,8 @@ export function EventDetail({
                   className="w-full bg-white border border-lm-line/60 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-lm-accent transition-colors"
                 />
                 <div className="flex gap-2 justify-end">
-                  <button onClick={() => setShowAddExpense(false)} disabled={submittingExpense} className="px-4 py-2 text-xs text-lm-body/60 hover:text-lm-body transition-colors disabled:opacity-50">取消</button>
-                  <button onClick={handleAddExpense} disabled={submittingExpense} className="px-5 py-2 text-xs rounded-xl bg-gradient-to-r from-lm-accent to-lm-accent-deep text-white font-medium active:scale-95 transition-transform shadow-sm disabled:opacity-60">
+                  <button onClick={() => setShowAddExpense(false)} disabled={submittingExpense} className="lm-glass-chip px-4 py-1.5 rounded-full text-xs text-[#5C4436] hover:text-lm-ink transition-colors disabled:opacity-50">取消</button>
+                  <button onClick={handleAddExpense} disabled={submittingExpense} className="lm-blush-pill px-5 py-1.5 text-xs rounded-full font-semibold disabled:opacity-60">
                     {submittingExpense ? '保存中…' : '保存'}
                   </button>
                 </div>
